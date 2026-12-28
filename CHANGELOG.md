@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [1cad895] - 2026-12-28 11:08:55 IST
+
+- **Progression**: `53d3606` --> `6270839` --> `1cad895`
+- **Old Commit Hash**: `53d3606`
+- **New Commit Hash**: `1cad895`
+- **Timestamp (IST)**: `2026-12-28 11:08:55 IST`
+- **Commit Message**: `prompt-5: authentication screens and navigation`
+
+### Progression Summary
+Added the offline-first authentication data and ViewModel layers: AuthUser, AuthService/LocalAuthService, AuthRepository/LocalAuthRepository, and AuthViewModel with input validation and state messages.
+Built LoginScreen, RegisterScreen, and ForgotPasswordScreen using shared Dropora components, plus password visibility toggles and a Continue as guest path.
+Extended AppRoutes (`/login`, `/register`, `/forgot-password`), routed onboarding completion to LoginScreen, added sign-in/sign-out controls on HomeScreen, and fixed deep initial-route mounting in DroporaApp via onGenerateInitialRoutes.
+Verified with flutter analyze (No issues found!) and flutter test (12/12 tests passed).
+
+### Keylogger Report
+The newest log, setup/keylogger/Windows/logs/2026-12-28__11-00-03.log (154 bytes), records the tail of the prompt-5 authentication request and the follow-up prompt-6 request for Firebase Authentication integration.
+All Dart files and tests were created by the assistant after prompt-5 was submitted.
+The earlier log (2026-12-28__10-37-36.log) was not modified further, and non-project content remains omitted.
+Keylogger logs and executables remain unstaged and excluded from Git.
+
+---
+
 ## [53d3606] - 2026-12-28 11:02:41 IST
 
 - **Progression**: `2f8c95d` --> `07bf3aa` --> `53d3606`
