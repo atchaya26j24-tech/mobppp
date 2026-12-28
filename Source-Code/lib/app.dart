@@ -2,17 +2,21 @@ import 'package:dropora/core/constants/app_constants.dart';
 import 'package:dropora/core/routes/app_routes.dart';
 import 'package:dropora/core/theme/app_theme.dart';
 import 'package:dropora/data/repositories/auth_repository.dart';
+import 'package:dropora/data/repositories/relief_request_repository.dart';
 import 'package:dropora/data/services/auth_service.dart';
+import 'package:dropora/data/services/relief_request_service.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/onboarding_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
+import 'package:dropora/viewmodels/relief_request_viewmodel.dart';
 import 'package:dropora/views/screens/auth/forgot_password_screen.dart';
 import 'package:dropora/views/screens/auth/login_screen.dart';
 import 'package:dropora/views/screens/auth/register_screen.dart';
 import 'package:dropora/views/screens/home_screen.dart';
 import 'package:dropora/views/screens/onboarding_screen.dart';
 import 'package:dropora/views/screens/profile_screen.dart';
+import 'package:dropora/views/screens/relief_requests_screen.dart';
 import 'package:dropora/views/screens/splash_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,6 +28,7 @@ class DroporaApp extends StatelessWidget {
     this.authRepository,
     this.authViewModel,
     this.profileViewModel,
+    this.reliefRequestViewModel,
     this.initialRoute = AppRoutes.splash,
     this.splashDuration = const Duration(milliseconds: 1800),
   });
@@ -33,6 +38,7 @@ class DroporaApp extends StatelessWidget {
   final AuthRepository? authRepository;
   final AuthViewModel? authViewModel;
   final ProfileViewModel? profileViewModel;
+  final ReliefRequestViewModel? reliefRequestViewModel;
   final String initialRoute;
   final Duration splashDuration;
 
@@ -47,6 +53,10 @@ class DroporaApp extends StatelessWidget {
           authRepository: resolvedAuthRepo,
           authViewModel: resolvedAuthVm,
         );
+    final resolvedReliefVm = reliefRequestViewModel ??
+        (ReliefRequestViewModel(
+          LocalReliefRequestRepository(LocalReliefRequestService()),
+        )..loadRequests());
 
     final routes = <String, WidgetBuilder>{
       AppRoutes.splash: (_) => SplashScreen(
@@ -61,11 +71,16 @@ class DroporaApp extends StatelessWidget {
       AppRoutes.forgotPassword: (_) => ForgotPasswordScreen(
             viewModel: resolvedAuthVm,
           ),
+      AppRoutes.reliefRequests: (_) => ReliefRequestsScreen(
+            viewModel: resolvedReliefVm,
+            authViewModel: resolvedAuthVm,
+          ),
       AppRoutes.profile: (_) => ProfileScreen(viewModel: resolvedProfileVm),
       AppRoutes.home: (_) => HomeScreen(
             viewModel: homeViewModel,
             authViewModel: resolvedAuthVm,
             profileViewModel: resolvedProfileVm,
+            reliefRequestViewModel: resolvedReliefVm,
           ),
     };
 

@@ -6,7 +6,9 @@ import 'package:dropora/data/models/user_role.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
+import 'package:dropora/viewmodels/relief_request_viewmodel.dart';
 import 'package:dropora/views/screens/profile_screen.dart';
+import 'package:dropora/views/screens/relief_requests_screen.dart';
 import 'package:dropora/views/widgets/add_item_sheet.dart';
 import 'package:dropora/views/widgets/app_text_field.dart';
 import 'package:dropora/views/widgets/drop_item_card.dart';
@@ -24,11 +26,13 @@ class HomeScreen extends StatelessWidget {
     required this.viewModel,
     this.authViewModel,
     this.profileViewModel,
+    this.reliefRequestViewModel,
   });
 
   final HomeViewModel viewModel;
   final AuthViewModel? authViewModel;
   final ProfileViewModel? profileViewModel;
+  final ReliefRequestViewModel? reliefRequestViewModel;
 
   BadgeTone _roleTone(UserRole role) {
     return switch (role) {
@@ -118,7 +122,23 @@ class HomeScreen extends StatelessWidget {
               ? const Center(child: CircularProgressIndicator())
               : switch (viewModel.selectedTabIndex) {
                   0 => _buildDashboardTab(context, role, canCreate, canDelete),
-                  1 => _buildWorkspaceTab(context),
+                  1 => reliefRequestViewModel != null
+                      ? ReliefRequestsScreen(
+                          viewModel: reliefRequestViewModel!,
+                          authViewModel: authViewModel,
+                          showAppBar: false,
+                        )
+                      : _buildWorkspaceTab(context),
+                  2 => reliefRequestViewModel != null
+                      ? _buildWorkspaceTab(context)
+                      : profileViewModel != null
+                          ? ProfileScreen(
+                              viewModel: profileViewModel!,
+                              showAppBar: false,
+                            )
+                          : const Center(
+                              child: Text('Profile view unavailable.'),
+                            ),
                   _ => profileViewModel != null
                       ? ProfileScreen(
                           viewModel: profileViewModel!,
@@ -144,6 +164,12 @@ class HomeScreen extends StatelessWidget {
                 selectedIcon: Icon(Icons.dashboard),
                 label: 'Home',
               ),
+              if (reliefRequestViewModel != null)
+                const NavigationDestination(
+                  icon: Icon(Icons.volunteer_activism_outlined),
+                  selectedIcon: Icon(Icons.volunteer_activism),
+                  label: 'Relief',
+                ),
               const NavigationDestination(
                 icon: Icon(Icons.palette_outlined),
                 selectedIcon: Icon(Icons.palette),

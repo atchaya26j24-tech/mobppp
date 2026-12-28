@@ -2,11 +2,14 @@ import 'package:dropora/app.dart';
 import 'package:dropora/core/config/firebase_bootstrap.dart';
 import 'package:dropora/data/repositories/auth_repository.dart';
 import 'package:dropora/data/repositories/drop_repository.dart';
+import 'package:dropora/data/repositories/relief_request_repository.dart';
 import 'package:dropora/data/services/local_storage_service.dart';
+import 'package:dropora/data/services/relief_request_service.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/onboarding_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
+import 'package:dropora/viewmodels/relief_request_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
@@ -28,6 +31,9 @@ Future<void> main() async {
     authRepository: authRepository,
     authViewModel: authViewModel,
   );
+  final reliefRequestViewModel = ReliefRequestViewModel(
+    LocalReliefRequestRepository(LocalReliefRequestService()),
+  )..loadRequests();
 
   runApp(
     DroporaApp(
@@ -36,6 +42,7 @@ Future<void> main() async {
       authRepository: authRepository,
       authViewModel: authViewModel,
       profileViewModel: profileViewModel,
+      reliefRequestViewModel: reliefRequestViewModel,
     ),
   );
 }
