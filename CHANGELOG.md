@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2be55a8] - 2026-12-28 11:31:46 IST
+
+- **Progression**: `cecbdc6` --> `9996756` --> `2be55a8`
+- **Old Commit Hash**: `cecbdc6`
+- **New Commit Hash**: `2be55a8`
+- **Timestamp (IST)**: `2026-12-28 11:31:46 IST`
+- **Commit Message**: `prompt-10: relief resources and inventory management`
+
+### Progression Summary
+Added the InventoryItem domain model with StockLevel classification (outOfStock, low, adequate) reusing ReliefCategory, plus offline-first InventoryService (seeded with 4 supply records), InventoryRepository, and InventoryViewModel with KPI metrics, stock adjustment clamped at zero, low-stock/category/search filters, and delete.
+Built InventoryItemCard (stock badges, Member/Admin +/- adjustment controls, Admin-only delete), AddInventoryItemSheet modal form with validation, and InventoryScreen with KPI summary cards (Supplies, Units, Alerts).
+Wired `/inventory` and refactored HomeScreen's NavigationBar into a clean dynamic 5-tab layout (Home, Relief, Inventory, UI Kit, Profile) passing InventoryViewModel from main.dart and DroporaApp.
+Verified with flutter analyze (No issues found!) and flutter test (25/25 tests passed, including new InventoryViewModel unit tests and RBAC widget tests).
+
+### Keylogger Report
+The newest file in setup/keylogger/Windows/logs/, 2026-12-28__11-00-03.log (154 bytes), remains unchanged since 11:04:46 AM and contains only earlier prompt-5/prompt-6 text.
+No new keylogger entries were recorded or flushed for the prompt-10 request submitted in chat.
+All inventory models, services, ViewModels, UI components, and tests were written by the assistant.
+Keylogger logs and executables remain unstaged and excluded from Git.
+
+---
+
 ## [cecbdc6] - 2026-12-28 11:28:19 IST
 
 - **Progression**: `20c0681` --> `6ad2f81` --> `cecbdc6`
