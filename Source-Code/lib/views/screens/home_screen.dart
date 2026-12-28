@@ -4,6 +4,7 @@ import 'package:dropora/core/theme/app_colors.dart';
 import 'package:dropora/core/theme/app_spacing.dart';
 import 'package:dropora/data/models/user_role.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
+import 'package:dropora/viewmodels/delivery_tracking_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/inventory_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
@@ -34,6 +35,7 @@ class HomeScreen extends StatelessWidget {
     this.inventoryViewModel,
     this.volunteerViewModel,
     this.reliefMapViewModel,
+    this.deliveryTrackingViewModel,
   });
 
   final HomeViewModel viewModel;
@@ -43,6 +45,7 @@ class HomeScreen extends StatelessWidget {
   final InventoryViewModel? inventoryViewModel;
   final VolunteerViewModel? volunteerViewModel;
   final ReliefMapViewModel? reliefMapViewModel;
+  final DeliveryTrackingViewModel? deliveryTrackingViewModel;
 
   BadgeTone _roleTone(UserRole role) {
     return switch (role) {
@@ -351,6 +354,30 @@ class HomeScreen extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.volunteers);
+              },
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        if (deliveryTrackingViewModel != null) ...[
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: scheme.secondaryContainer,
+                foregroundColor: scheme.onSecondaryContainer,
+                child: const Icon(Icons.local_shipping_outlined),
+              ),
+              title: Text(
+                'Delivery tracking',
+                style: theme.textTheme.titleMedium,
+              ),
+              subtitle: Text(
+                '${deliveryTrackingViewModel!.activeCount} active • ${deliveryTrackingViewModel!.delayedCount} delayed',
+                style: theme.textTheme.bodyMedium,
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.of(context).pushNamed(AppRoutes.deliveryTracking);
               },
             ),
           ),

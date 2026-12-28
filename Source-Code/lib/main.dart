@@ -1,6 +1,7 @@
 import 'package:dropora/app.dart';
 import 'package:dropora/core/config/firebase_bootstrap.dart';
 import 'package:dropora/data/repositories/auth_repository.dart';
+import 'package:dropora/data/repositories/delivery_tracking_repository.dart';
 import 'package:dropora/data/repositories/drop_repository.dart';
 import 'package:dropora/data/repositories/gps_location_repository.dart';
 import 'package:dropora/data/repositories/inventory_repository.dart';
@@ -8,6 +9,7 @@ import 'package:dropora/data/repositories/relief_location_repository.dart';
 import 'package:dropora/data/repositories/relief_request_repository.dart';
 import 'package:dropora/data/repositories/route_planning_repository.dart';
 import 'package:dropora/data/repositories/volunteer_repository.dart';
+import 'package:dropora/data/services/delivery_tracking_service.dart';
 import 'package:dropora/data/services/gps_location_service.dart';
 import 'package:dropora/data/services/inventory_service.dart';
 import 'package:dropora/data/services/local_storage_service.dart';
@@ -16,6 +18,7 @@ import 'package:dropora/data/services/relief_request_service.dart';
 import 'package:dropora/data/services/route_planning_service.dart';
 import 'package:dropora/data/services/volunteer_service.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
+import 'package:dropora/viewmodels/delivery_tracking_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/inventory_viewmodel.dart';
 import 'package:dropora/viewmodels/location_viewmodel.dart';
@@ -64,6 +67,9 @@ Future<void> main() async {
   final routePlanningViewModel = RoutePlanningViewModel(
     LocalRoutePlanningRepository(LocalRoutePlanningService()),
   )..loadRoute();
+  final deliveryTrackingViewModel = DeliveryTrackingViewModel(
+    LocalDeliveryTrackingRepository(LocalDeliveryTrackingService()),
+  )..loadShipments();
 
   runApp(
     DroporaApp(
@@ -78,6 +84,7 @@ Future<void> main() async {
       reliefMapViewModel: reliefMapViewModel,
       locationViewModel: locationViewModel,
       routePlanningViewModel: routePlanningViewModel,
+      deliveryTrackingViewModel: deliveryTrackingViewModel,
     ),
   );
 }

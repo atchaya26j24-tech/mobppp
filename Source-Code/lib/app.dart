@@ -2,6 +2,7 @@ import 'package:dropora/core/constants/app_constants.dart';
 import 'package:dropora/core/routes/app_routes.dart';
 import 'package:dropora/core/theme/app_theme.dart';
 import 'package:dropora/data/repositories/auth_repository.dart';
+import 'package:dropora/data/repositories/delivery_tracking_repository.dart';
 import 'package:dropora/data/repositories/gps_location_repository.dart';
 import 'package:dropora/data/repositories/inventory_repository.dart';
 import 'package:dropora/data/repositories/relief_location_repository.dart';
@@ -9,6 +10,7 @@ import 'package:dropora/data/repositories/relief_request_repository.dart';
 import 'package:dropora/data/repositories/route_planning_repository.dart';
 import 'package:dropora/data/repositories/volunteer_repository.dart';
 import 'package:dropora/data/services/auth_service.dart';
+import 'package:dropora/data/services/delivery_tracking_service.dart';
 import 'package:dropora/data/services/gps_location_service.dart';
 import 'package:dropora/data/services/inventory_service.dart';
 import 'package:dropora/data/services/relief_location_service.dart';
@@ -16,6 +18,7 @@ import 'package:dropora/data/services/relief_request_service.dart';
 import 'package:dropora/data/services/route_planning_service.dart';
 import 'package:dropora/data/services/volunteer_service.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
+import 'package:dropora/viewmodels/delivery_tracking_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/inventory_viewmodel.dart';
 import 'package:dropora/viewmodels/location_viewmodel.dart';
@@ -28,6 +31,7 @@ import 'package:dropora/viewmodels/volunteer_viewmodel.dart';
 import 'package:dropora/views/screens/auth/forgot_password_screen.dart';
 import 'package:dropora/views/screens/auth/login_screen.dart';
 import 'package:dropora/views/screens/auth/register_screen.dart';
+import 'package:dropora/views/screens/delivery_tracking_screen.dart';
 import 'package:dropora/views/screens/home_screen.dart';
 import 'package:dropora/views/screens/inventory_screen.dart';
 import 'package:dropora/views/screens/location_settings_screen.dart';
@@ -55,6 +59,7 @@ class DroporaApp extends StatelessWidget {
     this.reliefMapViewModel,
     this.locationViewModel,
     this.routePlanningViewModel,
+    this.deliveryTrackingViewModel,
     this.initialRoute = AppRoutes.splash,
     this.splashDuration = const Duration(milliseconds: 1800),
   });
@@ -70,6 +75,7 @@ class DroporaApp extends StatelessWidget {
   final ReliefMapViewModel? reliefMapViewModel;
   final LocationViewModel? locationViewModel;
   final RoutePlanningViewModel? routePlanningViewModel;
+  final DeliveryTrackingViewModel? deliveryTrackingViewModel;
   final String initialRoute;
   final Duration splashDuration;
 
@@ -108,6 +114,10 @@ class DroporaApp extends StatelessWidget {
         (RoutePlanningViewModel(
           LocalRoutePlanningRepository(LocalRoutePlanningService()),
         )..loadRoute());
+    final resolvedTrackingVm = deliveryTrackingViewModel ??
+        (DeliveryTrackingViewModel(
+          LocalDeliveryTrackingRepository(LocalDeliveryTrackingService()),
+        )..loadShipments());
 
     final routes = <String, WidgetBuilder>{
       AppRoutes.splash: (_) => SplashScreen(
@@ -146,6 +156,10 @@ class DroporaApp extends StatelessWidget {
       AppRoutes.routeSheet: (_) => RouteSheetScreen(
             viewModel: resolvedRouteVm,
           ),
+      AppRoutes.deliveryTracking: (_) => DeliveryTrackingScreen(
+            viewModel: resolvedTrackingVm,
+            authViewModel: resolvedAuthVm,
+          ),
       AppRoutes.locationSettings: (_) => LocationSettingsScreen(
             viewModel: resolvedLocationVm,
           ),
@@ -158,6 +172,7 @@ class DroporaApp extends StatelessWidget {
             inventoryViewModel: resolvedInventoryVm,
             volunteerViewModel: resolvedVolunteerVm,
             reliefMapViewModel: resolvedMapVm,
+            deliveryTrackingViewModel: resolvedTrackingVm,
           ),
     };
 

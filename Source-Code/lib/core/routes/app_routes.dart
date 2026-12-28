@@ -13,6 +13,7 @@ class AppRoutes {
   static const String map = '/map';
   static const String routePlanner = '/route-planner';
   static const String routeSheet = '/route-sheet';
+  static const String deliveryTracking = '/delivery-tracking';
   static const String locationSettings = '/location-settings';
   static const String profile = '/profile';
 }
