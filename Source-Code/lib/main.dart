@@ -6,6 +6,7 @@ import 'package:dropora/data/repositories/drop_repository.dart';
 import 'package:dropora/data/repositories/emergency_info_repository.dart';
 import 'package:dropora/data/repositories/gps_location_repository.dart';
 import 'package:dropora/data/repositories/inventory_repository.dart';
+import 'package:dropora/data/repositories/offline_sync_repository.dart';
 import 'package:dropora/data/repositories/relief_location_repository.dart';
 import 'package:dropora/data/repositories/relief_request_repository.dart';
 import 'package:dropora/data/repositories/reports_repository.dart';
@@ -16,6 +17,7 @@ import 'package:dropora/data/services/emergency_info_service.dart';
 import 'package:dropora/data/services/gps_location_service.dart';
 import 'package:dropora/data/services/inventory_service.dart';
 import 'package:dropora/data/services/local_storage_service.dart';
+import 'package:dropora/data/services/offline_sync_service.dart';
 import 'package:dropora/data/services/relief_location_service.dart';
 import 'package:dropora/data/services/relief_request_service.dart';
 import 'package:dropora/data/services/reports_service.dart';
@@ -27,6 +29,7 @@ import 'package:dropora/viewmodels/emergency_info_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/inventory_viewmodel.dart';
 import 'package:dropora/viewmodels/location_viewmodel.dart';
+import 'package:dropora/viewmodels/offline_sync_viewmodel.dart';
 import 'package:dropora/viewmodels/onboarding_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_map_viewmodel.dart';
@@ -82,6 +85,11 @@ Future<void> main() async {
   final reportsViewModel = ReportsViewModel(
     const LocalReportsRepository(LocalReportsService()),
   )..loadReports();
+  final offlineSyncViewModel = OfflineSyncViewModel(
+    LocalOfflineSyncRepository(
+      LocalOfflineSyncService(const SharedPreferencesCacheStore()),
+    ),
+  )..loadSyncState();
 
   runApp(
     DroporaApp(
@@ -99,6 +107,7 @@ Future<void> main() async {
       deliveryTrackingViewModel: deliveryTrackingViewModel,
       emergencyInfoViewModel: emergencyInfoViewModel,
       reportsViewModel: reportsViewModel,
+      offlineSyncViewModel: offlineSyncViewModel,
     ),
   );
 }

@@ -8,6 +8,7 @@ import 'package:dropora/viewmodels/delivery_tracking_viewmodel.dart';
 import 'package:dropora/viewmodels/emergency_info_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/inventory_viewmodel.dart';
+import 'package:dropora/viewmodels/offline_sync_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_map_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_request_viewmodel.dart';
@@ -40,6 +41,7 @@ class HomeScreen extends StatelessWidget {
     this.deliveryTrackingViewModel,
     this.emergencyInfoViewModel,
     this.reportsViewModel,
+    this.offlineSyncViewModel,
   });
 
   final HomeViewModel viewModel;
@@ -52,6 +54,7 @@ class HomeScreen extends StatelessWidget {
   final DeliveryTrackingViewModel? deliveryTrackingViewModel;
   final EmergencyInfoViewModel? emergencyInfoViewModel;
   final ReportsViewModel? reportsViewModel;
+  final OfflineSyncViewModel? offlineSyncViewModel;
 
   BadgeTone _roleTone(UserRole role) {
     return switch (role) {
@@ -440,6 +443,38 @@ class HomeScreen extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.reports);
+              },
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        if (offlineSyncViewModel != null) ...[
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: offlineSyncViewModel!.isOnline
+                    ? AppColors.successSoft
+                    : AppColors.warningSoft,
+                foregroundColor: offlineSyncViewModel!.isOnline
+                    ? AppColors.success
+                    : AppColors.warning,
+                child: Icon(
+                  offlineSyncViewModel!.isOnline
+                      ? Icons.cloud_done_outlined
+                      : Icons.cloud_off_outlined,
+                ),
+              ),
+              title: Text(
+                'Offline storage & sync',
+                style: theme.textTheme.titleMedium,
+              ),
+              subtitle: Text(
+                '${offlineSyncViewModel!.unsyncedCount} queued • ${offlineSyncViewModel!.isOnline ? 'Online' : 'Offline'}',
+                style: theme.textTheme.bodyMedium,
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.of(context).pushNamed(AppRoutes.offlineSync);
               },
             ),
           ),

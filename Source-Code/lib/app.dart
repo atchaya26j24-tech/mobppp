@@ -6,6 +6,7 @@ import 'package:dropora/data/repositories/delivery_tracking_repository.dart';
 import 'package:dropora/data/repositories/emergency_info_repository.dart';
 import 'package:dropora/data/repositories/gps_location_repository.dart';
 import 'package:dropora/data/repositories/inventory_repository.dart';
+import 'package:dropora/data/repositories/offline_sync_repository.dart';
 import 'package:dropora/data/repositories/relief_location_repository.dart';
 import 'package:dropora/data/repositories/relief_request_repository.dart';
 import 'package:dropora/data/repositories/reports_repository.dart';
@@ -16,6 +17,7 @@ import 'package:dropora/data/services/delivery_tracking_service.dart';
 import 'package:dropora/data/services/emergency_info_service.dart';
 import 'package:dropora/data/services/gps_location_service.dart';
 import 'package:dropora/data/services/inventory_service.dart';
+import 'package:dropora/data/services/offline_sync_service.dart';
 import 'package:dropora/data/services/relief_location_service.dart';
 import 'package:dropora/data/services/relief_request_service.dart';
 import 'package:dropora/data/services/reports_service.dart';
@@ -27,6 +29,7 @@ import 'package:dropora/viewmodels/emergency_info_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/inventory_viewmodel.dart';
 import 'package:dropora/viewmodels/location_viewmodel.dart';
+import 'package:dropora/viewmodels/offline_sync_viewmodel.dart';
 import 'package:dropora/viewmodels/onboarding_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_map_viewmodel.dart';
@@ -42,6 +45,7 @@ import 'package:dropora/views/screens/emergency_info_screen.dart';
 import 'package:dropora/views/screens/home_screen.dart';
 import 'package:dropora/views/screens/inventory_screen.dart';
 import 'package:dropora/views/screens/location_settings_screen.dart';
+import 'package:dropora/views/screens/offline_sync_screen.dart';
 import 'package:dropora/views/screens/onboarding_screen.dart';
 import 'package:dropora/views/screens/profile_screen.dart';
 import 'package:dropora/views/screens/relief_map_screen.dart';
@@ -70,6 +74,7 @@ class DroporaApp extends StatelessWidget {
     this.deliveryTrackingViewModel,
     this.emergencyInfoViewModel,
     this.reportsViewModel,
+    this.offlineSyncViewModel,
     this.initialRoute = AppRoutes.splash,
     this.splashDuration = const Duration(milliseconds: 1800),
   });
@@ -88,6 +93,7 @@ class DroporaApp extends StatelessWidget {
   final DeliveryTrackingViewModel? deliveryTrackingViewModel;
   final EmergencyInfoViewModel? emergencyInfoViewModel;
   final ReportsViewModel? reportsViewModel;
+  final OfflineSyncViewModel? offlineSyncViewModel;
   final String initialRoute;
   final Duration splashDuration;
 
@@ -138,6 +144,12 @@ class DroporaApp extends StatelessWidget {
         (ReportsViewModel(
           const LocalReportsRepository(LocalReportsService()),
         )..loadReports());
+    final resolvedSyncVm = offlineSyncViewModel ??
+        (OfflineSyncViewModel(
+          LocalOfflineSyncRepository(
+            LocalOfflineSyncService(InMemoryCacheStore()),
+          ),
+        )..loadSyncState());
 
     final routes = <String, WidgetBuilder>{
       AppRoutes.splash: (_) => SplashScreen(
@@ -186,6 +198,10 @@ class DroporaApp extends StatelessWidget {
       AppRoutes.reports: (_) => ReportsScreen(
             viewModel: resolvedReportsVm,
           ),
+      AppRoutes.offlineSync: (_) => OfflineSyncScreen(
+            viewModel: resolvedSyncVm,
+            authViewModel: resolvedAuthVm,
+          ),
       AppRoutes.locationSettings: (_) => LocationSettingsScreen(
             viewModel: resolvedLocationVm,
           ),
@@ -201,6 +217,7 @@ class DroporaApp extends StatelessWidget {
             deliveryTrackingViewModel: resolvedTrackingVm,
             emergencyInfoViewModel: resolvedEmergencyVm,
             reportsViewModel: resolvedReportsVm,
+            offlineSyncViewModel: resolvedSyncVm,
           ),
     };
 
