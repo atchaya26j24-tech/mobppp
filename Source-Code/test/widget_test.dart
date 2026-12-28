@@ -1,4 +1,5 @@
 import 'package:dropora/app.dart';
+import 'package:dropora/core/routes/app_routes.dart';
 import 'package:dropora/data/repositories/drop_repository.dart';
 import 'package:dropora/data/services/local_storage_service.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
@@ -13,7 +14,12 @@ void main() {
       LocalDropRepository(InMemoryLocalStorageService()),
     );
 
-    await tester.pumpWidget(DroporaApp(homeViewModel: viewModel));
+    await tester.pumpWidget(
+      DroporaApp(
+        homeViewModel: viewModel,
+        initialRoute: AppRoutes.home,
+      ),
+    );
 
     expect(find.text('Dropora'), findsOneWidget);
     expect(find.textContaining('MVVM architecture ready'), findsOneWidget);

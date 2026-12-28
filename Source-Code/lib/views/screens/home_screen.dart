@@ -4,6 +4,7 @@ import 'package:dropora/data/models/drop_item.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/views/widgets/app_text_field.dart';
 import 'package:dropora/views/widgets/drop_item_card.dart';
+import 'package:dropora/views/widgets/dropora_logo.dart';
 import 'package:dropora/views/widgets/empty_state_view.dart';
 import 'package:dropora/views/widgets/primary_button.dart';
 import 'package:dropora/views/widgets/section_header.dart';
@@ -23,7 +24,14 @@ class HomeScreen extends StatelessWidget {
         final items = viewModel.items;
         return Scaffold(
           appBar: AppBar(
-            title: const Text(AppConstants.appName),
+            title: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DroporaLogo(size: 28),
+                SizedBox(width: AppSpacing.sm),
+                Text(AppConstants.appName),
+              ],
+            ),
             actions: const [
               Padding(
                 padding: EdgeInsets.only(right: AppSpacing.lg),
