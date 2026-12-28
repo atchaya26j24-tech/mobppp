@@ -11,6 +11,10 @@ class AppTextField extends StatelessWidget {
     this.errorText,
     this.controller,
     this.prefixIcon,
+    this.suffixIcon,
+    this.obscureText = false,
+    this.keyboardType,
+    this.textInputAction,
     this.maxLines = 1,
     this.onChanged,
   });
@@ -21,6 +25,10 @@ class AppTextField extends StatelessWidget {
   final String? errorText;
   final TextEditingController? controller;
   final IconData? prefixIcon;
+  final Widget? suffixIcon;
+  final bool obscureText;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
   final int maxLines;
   final ValueChanged<String>? onChanged;
 
@@ -36,13 +44,17 @@ class AppTextField extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         TextField(
           controller: controller,
-          maxLines: maxLines,
+          obscureText: obscureText,
+          keyboardType: keyboardType,
+          textInputAction: textInputAction,
+          maxLines: obscureText ? 1 : maxLines,
           onChanged: onChanged,
           decoration: InputDecoration(
             hintText: hintText,
             helperText: helperText,
             errorText: errorText,
             prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
+            suffixIcon: suffixIcon,
           ),
         ),
       ],

@@ -1,6 +1,8 @@
 import 'package:dropora/core/constants/app_constants.dart';
+import 'package:dropora/core/routes/app_routes.dart';
 import 'package:dropora/core/theme/app_spacing.dart';
 import 'package:dropora/data/models/drop_item.dart';
+import 'package:dropora/viewmodels/auth_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/views/widgets/app_text_field.dart';
 import 'package:dropora/views/widgets/drop_item_card.dart';
@@ -12,9 +14,14 @@ import 'package:dropora/views/widgets/status_badge.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.viewModel});
+  const HomeScreen({
+    super.key,
+    required this.viewModel,
+    this.authViewModel,
+  });
 
   final HomeViewModel viewModel;
+  final AuthViewModel? authViewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -32,13 +39,35 @@ class HomeScreen extends StatelessWidget {
                 Text(AppConstants.appName),
               ],
             ),
-            actions: const [
+            actions: [
               Padding(
-                padding: EdgeInsets.only(right: AppSpacing.lg),
-                child: Center(
+                padding: EdgeInsets.only(
+                  right: authViewModel != null ? AppSpacing.xs : AppSpacing.lg,
+                ),
+                child: const Center(
                   child: StatusBadge(label: 'M3 Theme', tone: BadgeTone.info),
                 ),
               ),
+              if (authViewModel != null)
+                IconButton(
+                  tooltip: authViewModel!.isAuthenticated
+                      ? 'Sign out'
+                      : 'Sign in',
+                  icon: Icon(
+                    authViewModel!.isAuthenticated
+                        ? Icons.logout_rounded
+                        : Icons.login_rounded,
+                  ),
+                  onPressed: () async {
+                    await authViewModel!.signOut();
+                    if (context.mounted) {
+                      Navigator.of(context).pushNamedAndRemoveUntil(
+                        AppRoutes.login,
+                        (route) => false,
+                      );
+                    }
+                  },
+                ),
             ],
           ),
           body: viewModel.isLoading

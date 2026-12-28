@@ -7,7 +7,7 @@ import 'package:dropora/viewmodels/onboarding_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('splash transitions to onboarding and Get Started opens home', (
+  testWidgets('splash transitions to onboarding and Get Started opens login', (
     WidgetTester tester,
   ) async {
     final homeVm = HomeViewModel(
@@ -42,10 +42,10 @@ void main() {
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ready to build'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
   });
 
-  testWidgets('Skip button navigates directly to home', (
+  testWidgets('Skip button navigates directly to login', (
     WidgetTester tester,
   ) async {
     final homeVm = HomeViewModel(
@@ -63,6 +63,6 @@ void main() {
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ready to build'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
   });
 }
