@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f2833c4] - 2026-12-28 11:17:51 IST
+
+- **Progression**: `44bbaec` --> `13c1796` --> `f2833c4`
+- **Old Commit Hash**: `44bbaec`
+- **New Commit Hash**: `f2833c4`
+- **Timestamp (IST)**: `2026-12-28 11:17:51 IST`
+- **Commit Message**: `prompt-7: user profile and role-based access`
+
+### Progression Summary
+Added the UserRole enum (guest, member, admin) with explicit RBAC permission checks and extended AuthUser with role, bio, phone, initials, and copyWith.
+Extended AuthService, LocalAuthService, FirebaseAuthService, AuthRepository, and AuthViewModel with updateProfile() and role preview switching, plus a new ProfileViewModel and deleteItem() on HomeViewModel.
+Built ProfileScreen (avatar card, role switcher, live permissions matrix, editable profile form, session button), registered `/profile`, added the Profile tab in HomeScreen, and gated Create/Delete actions by role in HomeScreen and DropItemCard.
+Verified with flutter analyze (No issues found!) and flutter test (17/17 tests passed, including new ProfileViewModel RBAC unit tests and Home/Profile widget tests).
+
+### Keylogger Report
+The newest file in setup/keylogger/Windows/logs/, 2026-12-28__11-00-03.log (154 bytes), was last modified at 11:04:46 AM and contains the earlier prompt-5/prompt-6 lines only.
+No new keylogger entries were recorded or flushed for the prompt-7 request submitted in chat.
+All new Dart models, ViewModels, screens, and tests were written by the assistant.
+Keylogger logs and executables remain unstaged and excluded from Git.
+
+---
+
 ## [44bbaec] - 2026-12-28 11:12:04 IST
 
 - **Progression**: `1cad895` --> `b7ba256` --> `44bbaec`
