@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c2324de] - 2026-12-28 21:22:53 IST
+
+- **Progression**: `a963251` --> `004b149` --> `c2324de`
+- **Old Commit Hash**: `a963251`
+- **New Commit Hash**: `c2324de`
+- **Timestamp (IST)**: `2026-12-28 21:22:53 IST`
+- **Commit Message**: `prompt-21: offline storage and synchronization`
+
+### Progression Summary
+Added `shared_preferences` (^2.5.6) to Source-Code/pubspec.yaml and implemented SyncQueueItem (JSON serialization), OfflineCacheStore (`SharedPreferencesCacheStore` for production persistence + `InMemoryCacheStore` for tests), LocalOfflineSyncService, OfflineSyncRepository, and OfflineSyncViewModel.
+Built OfflineSyncScreen with an Online/Offline toggle card, last-synced timestamp, Pending/Synced/Failed KPIs, Sync Now, Queue Change, Retry Failed, Clear Synced actions, status filters, and role-gated delete controls.
+Wired `/offline-sync` in AppRoutes, DroporaApp, and main.dart, and added a quick-access Offline storage & sync card on HomeScreen's dashboard.
+Verified with flutter analyze (No issues found!) and flutter test (58/58 tests passed across full suite + updated offline_sync_screen_test.dart rerun).
+
+### Keylogger Report
+The newest file in setup/keylogger/Windows/logs/, 2026-12-28__21-11-11.log, is currently 0 bytes with no flushed activity.
+The latest non-empty log, 2026-12-28__15-01-11.log (2,039 bytes), already captured the prompt-21 draft ("offline storage and synchronization") after prompt-20.
+Non-project browser sign-in keystrokes remain omitted from this changelog.
+All Dart models, cache stores, ViewModels, UI components, and tests were written by the assistant; keylogger logs and executables remain unstaged and excluded from Git.
+
+---
+
 ## [a963251] - 2026-12-28 15:56:51 IST
 
 - **Progression**: `4dfb451` --> `eb1c1a3` --> `a963251`
