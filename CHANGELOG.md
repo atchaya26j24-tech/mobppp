@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [926bd88] - 2026-12-28 12:53:04 IST
+
+- **Progression**: `2be55a8` --> `91c787a` --> `926bd88`
+- **Old Commit Hash**: `2be55a8`
+- **New Commit Hash**: `926bd88`
+- **Timestamp (IST)**: `2026-12-28 12:53:04 IST`
+- **Commit Message**: `prompt-11: volunteer management`
+
+### Progression Summary
+Added the Volunteer domain model (VolunteerStatus, initials, copyWith) reusing ReliefCategory for skills, plus offline-first VolunteerService (seeded with 4 volunteers), VolunteerRepository, and VolunteerViewModel with live metrics, status/search filters, add, status update, mission logging, and delete.
+Built VolunteerCard (initials avatar, status/skill/mission badges, role-gated status actions, Admin-only Log Mission and remove controls), AddVolunteerSheet modal form with validation, and VolunteersScreen with KPI cards (Total, Available, Assigned).
+Wired `/volunteers` in AppRoutes, DroporaApp, and main.dart, and added a Volunteers button in HomeScreen's AppBar plus a quick-access Volunteer team card on the dashboard.
+Verified with flutter analyze (No issues found!) and flutter test (28/28 tests passed, including new VolunteerViewModel unit tests and VolunteersScreen RBAC widget tests).
+
+### Keylogger Report
+The newest file, setup/keylogger/Windows/logs/2026-12-28__12-31-12.log (381 bytes), records the VS Code "continue" message used to finish prompt-11.
+Non-project browser sign-in keystrokes captured in the local log are intentionally omitted from this changelog.
+All volunteer models, services, ViewModels, UI components, and tests were written by the assistant.
+Keylogger logs and executables remain unstaged and excluded from Git.
+
+---
+
 ## [2be55a8] - 2026-12-28 11:31:46 IST
 
 - **Progression**: `cecbdc6` --> `9996756` --> `2be55a8`
