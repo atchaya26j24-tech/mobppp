@@ -3,10 +3,12 @@ import 'package:dropora/core/routes/app_routes.dart';
 import 'package:dropora/core/theme/app_theme.dart';
 import 'package:dropora/data/repositories/auth_repository.dart';
 import 'package:dropora/data/repositories/inventory_repository.dart';
+import 'package:dropora/data/repositories/relief_location_repository.dart';
 import 'package:dropora/data/repositories/relief_request_repository.dart';
 import 'package:dropora/data/repositories/volunteer_repository.dart';
 import 'package:dropora/data/services/auth_service.dart';
 import 'package:dropora/data/services/inventory_service.dart';
+import 'package:dropora/data/services/relief_location_service.dart';
 import 'package:dropora/data/services/relief_request_service.dart';
 import 'package:dropora/data/services/volunteer_service.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
@@ -14,6 +16,7 @@ import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/inventory_viewmodel.dart';
 import 'package:dropora/viewmodels/onboarding_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
+import 'package:dropora/viewmodels/relief_map_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_request_viewmodel.dart';
 import 'package:dropora/viewmodels/volunteer_viewmodel.dart';
 import 'package:dropora/views/screens/auth/forgot_password_screen.dart';
@@ -23,6 +26,7 @@ import 'package:dropora/views/screens/home_screen.dart';
 import 'package:dropora/views/screens/inventory_screen.dart';
 import 'package:dropora/views/screens/onboarding_screen.dart';
 import 'package:dropora/views/screens/profile_screen.dart';
+import 'package:dropora/views/screens/relief_map_screen.dart';
 import 'package:dropora/views/screens/relief_requests_screen.dart';
 import 'package:dropora/views/screens/splash_screen.dart';
 import 'package:dropora/views/screens/volunteers_screen.dart';
@@ -39,6 +43,7 @@ class DroporaApp extends StatelessWidget {
     this.reliefRequestViewModel,
     this.inventoryViewModel,
     this.volunteerViewModel,
+    this.reliefMapViewModel,
     this.initialRoute = AppRoutes.splash,
     this.splashDuration = const Duration(milliseconds: 1800),
   });
@@ -51,6 +56,7 @@ class DroporaApp extends StatelessWidget {
   final ReliefRequestViewModel? reliefRequestViewModel;
   final InventoryViewModel? inventoryViewModel;
   final VolunteerViewModel? volunteerViewModel;
+  final ReliefMapViewModel? reliefMapViewModel;
   final String initialRoute;
   final Duration splashDuration;
 
@@ -77,6 +83,10 @@ class DroporaApp extends StatelessWidget {
         (VolunteerViewModel(
           LocalVolunteerRepository(LocalVolunteerService()),
         )..loadVolunteers());
+    final resolvedMapVm = reliefMapViewModel ??
+        (ReliefMapViewModel(
+          LocalReliefLocationRepository(LocalReliefLocationService()),
+        )..loadLocations());
 
     final routes = <String, WidgetBuilder>{
       AppRoutes.splash: (_) => SplashScreen(
@@ -103,6 +113,10 @@ class DroporaApp extends StatelessWidget {
             viewModel: resolvedVolunteerVm,
             authViewModel: resolvedAuthVm,
           ),
+      AppRoutes.map: (_) => ReliefMapScreen(
+            viewModel: resolvedMapVm,
+            authViewModel: resolvedAuthVm,
+          ),
       AppRoutes.profile: (_) => ProfileScreen(viewModel: resolvedProfileVm),
       AppRoutes.home: (_) => HomeScreen(
             viewModel: homeViewModel,
@@ -111,6 +125,7 @@ class DroporaApp extends StatelessWidget {
             reliefRequestViewModel: resolvedReliefVm,
             inventoryViewModel: resolvedInventoryVm,
             volunteerViewModel: resolvedVolunteerVm,
+            reliefMapViewModel: resolvedMapVm,
           ),
     };
 

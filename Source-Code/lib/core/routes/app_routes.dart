@@ -10,5 +10,6 @@ class AppRoutes {
   static const String reliefRequests = '/relief-requests';
   static const String inventory = '/inventory';
   static const String volunteers = '/volunteers';
+  static const String map = '/map';
   static const String profile = '/profile';
 }

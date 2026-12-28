@@ -3,10 +3,12 @@ import 'package:dropora/core/config/firebase_bootstrap.dart';
 import 'package:dropora/data/repositories/auth_repository.dart';
 import 'package:dropora/data/repositories/drop_repository.dart';
 import 'package:dropora/data/repositories/inventory_repository.dart';
+import 'package:dropora/data/repositories/relief_location_repository.dart';
 import 'package:dropora/data/repositories/relief_request_repository.dart';
 import 'package:dropora/data/repositories/volunteer_repository.dart';
 import 'package:dropora/data/services/inventory_service.dart';
 import 'package:dropora/data/services/local_storage_service.dart';
+import 'package:dropora/data/services/relief_location_service.dart';
 import 'package:dropora/data/services/relief_request_service.dart';
 import 'package:dropora/data/services/volunteer_service.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
@@ -14,6 +16,7 @@ import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/inventory_viewmodel.dart';
 import 'package:dropora/viewmodels/onboarding_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
+import 'package:dropora/viewmodels/relief_map_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_request_viewmodel.dart';
 import 'package:dropora/viewmodels/volunteer_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,6 +49,9 @@ Future<void> main() async {
   final volunteerViewModel = VolunteerViewModel(
     LocalVolunteerRepository(LocalVolunteerService()),
   )..loadVolunteers();
+  final reliefMapViewModel = ReliefMapViewModel(
+    LocalReliefLocationRepository(LocalReliefLocationService()),
+  )..loadLocations();
 
   runApp(
     DroporaApp(
@@ -57,6 +63,7 @@ Future<void> main() async {
       reliefRequestViewModel: reliefRequestViewModel,
       inventoryViewModel: inventoryViewModel,
       volunteerViewModel: volunteerViewModel,
+      reliefMapViewModel: reliefMapViewModel,
     ),
   );
 }

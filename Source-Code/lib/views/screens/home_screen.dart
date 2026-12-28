@@ -7,6 +7,7 @@ import 'package:dropora/viewmodels/auth_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/inventory_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
+import 'package:dropora/viewmodels/relief_map_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_request_viewmodel.dart';
 import 'package:dropora/viewmodels/volunteer_viewmodel.dart';
 import 'package:dropora/views/screens/inventory_screen.dart';
@@ -32,6 +33,7 @@ class HomeScreen extends StatelessWidget {
     this.reliefRequestViewModel,
     this.inventoryViewModel,
     this.volunteerViewModel,
+    this.reliefMapViewModel,
   });
 
   final HomeViewModel viewModel;
@@ -40,6 +42,7 @@ class HomeScreen extends StatelessWidget {
   final ReliefRequestViewModel? reliefRequestViewModel;
   final InventoryViewModel? inventoryViewModel;
   final VolunteerViewModel? volunteerViewModel;
+  final ReliefMapViewModel? reliefMapViewModel;
 
   BadgeTone _roleTone(UserRole role) {
     return switch (role) {
@@ -148,6 +151,14 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
             actions: [
+              if (reliefMapViewModel != null)
+                IconButton(
+                  tooltip: 'Relief map',
+                  icon: const Icon(Icons.map_outlined),
+                  onPressed: () {
+                    Navigator.of(context).pushNamed(AppRoutes.map);
+                  },
+                ),
               if (volunteerViewModel != null)
                 IconButton(
                   tooltip: 'Volunteers',
