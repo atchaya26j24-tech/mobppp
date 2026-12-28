@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d345c41] - 2026-12-28 14:46:52 IST
+
+- **Progression**: `2e8da6e` --> `0c24913` --> `d345c41`
+- **Old Commit Hash**: `2e8da6e`
+- **New Commit Hash**: `d345c41`
+- **Timestamp (IST)**: `2026-12-28 14:46:52 IST`
+- **Commit Message**: `prompt-15: smart route ordering and distance calculations`
+
+### Progression Summary
+Added GeoDistance (`lib/core/utils/geo_distance.dart`) with Haversine distance, forward bearing azimuth, 8-point compass direction, m/km formatting, and ETA estimation, plus RouteOptimizer (`lib/core/utils/route_optimizer.dart`) supporting Smart 2-Opt, Nearest Neighbor, and Priority-First ordering with leg distances and distance/percentage savings.
+Extended DeliveryStop with StopPriority (normal, high, critical), updated sample route stops, and refactored RoutePlanningViewModel to expose selectedStrategy, lastOptimization, legDistancesKm, and bearingFromPrevious().
+Upgraded RoutePlanningScreen with optimization strategy ChoiceChips, a savings confirmation banner, Origin/leg-distance + compass bearing badges, and priority badges.
+Verified with flutter analyze (No issues found!) and flutter test (41/41 tests passed, including new GeoDistance & RouteOptimizer unit tests).
+
+### Keylogger Report
+The newest file in setup/keylogger/Windows/logs/, 2026-12-28__14-28-43.log (1 byte), contains no recorded activity yet.
+The latest active log, 2026-12-28__13-01-44.log (273 bytes), was last modified at 1:08:13 PM and reflects earlier prompt-13 and prompt-14 requests.
+No new keylogger entries were recorded or flushed for the prompt-15 request submitted in chat.
+All utility classes, ViewModel updates, UI changes, and tests were written by the assistant; keylogger logs and executables remain unstaged and excluded from Git.
+
+---
+
 ## [2e8da6e] - 2026-12-28 14:29:40 IST
 
 - **Progression**: `67449fa` --> `033fb28` --> `2e8da6e`
