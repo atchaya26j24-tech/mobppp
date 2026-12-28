@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4dfb451] - 2026-12-28 15:48:33 IST
+
+- **Progression**: `0af6a2e` --> `3f78960` --> `4dfb451`
+- **Old Commit Hash**: `0af6a2e`
+- **New Commit Hash**: `4dfb451`
+- **Timestamp (IST)**: `2026-12-28 15:48:33 IST`
+- **Commit Message**: `prompt-19: emergency information and safety guidelines`
+
+### Progression Summary
+Added EmergencyCategory, EmergencyContact, and SafetyGuideline models (`lib/data/models/emergency_info.dart`) along with seeded LocalEmergencyInfoService (5 emergency hotlines and 4 safety guides with 16 actionable steps), EmergencyInfoRepository, and EmergencyInfoViewModel with search, category filters, and checklist progress tracking.
+Built EmergencyInfoScreen featuring a safety readiness progress card, Reset control, copyable 24/7 hotline cards with SnackBar feedback, and interactive safety guideline checklists.
+Wired `/emergency-info` in AppRoutes, DroporaApp, and main.dart, and added both an AppBar button and a quick-access Emergency & safety card on HomeScreen.
+Verified with flutter analyze (No issues found!) and flutter test (52/52 tests passed across the full suite and fixed emergency_info_screen_test.dart rerun).
+
+### Keylogger Report
+The newest file, setup/keylogger/Windows/logs/2026-12-28__15-01-11.log (994 bytes), captures the VS Code "continue" commands used to complete prompt-19.
+It also shows a draft line for the upcoming prompt-20 request (reports, delivery history, and analytics, not yet applied here).
+Non-project browser sign-in keystrokes recorded locally are intentionally omitted from this changelog.
+All Dart models, services, ViewModels, screen UI, and tests were written by the assistant; keylogger logs and executables remain unstaged and excluded from Git.
+
+---
+
 ## [0af6a2e] - 2026-12-28 15:00:53 IST
 
 - **Progression**: `24b8f3c` --> `ed53a87` --> `0af6a2e`
