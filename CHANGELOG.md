@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8598623] - 2026-12-28 13:02:26 IST
+
+- **Progression**: `926bd88` --> `cae463f` --> `8598623`
+- **Old Commit Hash**: `926bd88`
+- **New Commit Hash**: `8598623`
+- **Timestamp (IST)**: `2026-12-28 13:02:26 IST`
+- **Commit Message**: `prompt-12: Google Maps integration`
+
+### Progression Summary
+Added `google_maps_flutter` (^2.20.1) to Source-Code/pubspec.yaml and created GoogleMapsConfig (`--dart-define=GOOGLE_MAPS_API_KEY=...`) alongside Android location permissions and a safe `MAPS_API_KEY` manifest placeholder loaded from local.properties or environment variables.
+Added the ReliefLocation domain model (ReliefSiteType: request, depot, shelter, team), seeded LocalReliefLocationService (5 sites), ReliefLocationRepository, and ReliefMapViewModel with type filtering, pin selection, and field pin creation.
+Built ReliefMapScreen supporting live GoogleMap markers when configured and an interactive Offline Map Preview canvas when unconfigured, wired `/map` and HomeScreen's AppBar map button, and added Source-Code/GOOGLE_MAPS_SETUP.md.
+Verified with flutter analyze (No issues found!) and flutter test (31/31 tests passed after moving Add pin dialog controllers into a StatefulWidget for clean disposal).
+
+### Keylogger Report
+The newest file, setup/keylogger/Windows/logs/2026-12-28__13-01-44.log (1 byte), contains no activity yet.
+The latest active log, setup/keylogger/Windows/logs/2026-12-28__12-31-12.log (565 bytes), matches the VS Code prompt-12 request for Google Maps integration and pushing to GitHub.
+All Dart code, Gradle/Manifest hooks, setup documentation, and tests were written by the assistant; no API keys or secrets were added.
+Non-project browser sign-in keystrokes remain omitted from this changelog, and keylogger logs/binaries stay unstaged and excluded from Git.
+
+---
+
 ## [926bd88] - 2026-12-28 12:53:04 IST
 
 - **Progression**: `2be55a8` --> `91c787a` --> `926bd88`
