@@ -14,6 +14,7 @@ class AppRoutes {
   static const String routePlanner = '/route-planner';
   static const String routeSheet = '/route-sheet';
   static const String deliveryTracking = '/delivery-tracking';
+  static const String emergencyInfo = '/emergency-info';
   static const String locationSettings = '/location-settings';
   static const String profile = '/profile';
 }

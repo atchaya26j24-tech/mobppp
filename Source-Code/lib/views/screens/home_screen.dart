@@ -5,6 +5,7 @@ import 'package:dropora/core/theme/app_spacing.dart';
 import 'package:dropora/data/models/user_role.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
 import 'package:dropora/viewmodels/delivery_tracking_viewmodel.dart';
+import 'package:dropora/viewmodels/emergency_info_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/inventory_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
@@ -36,6 +37,7 @@ class HomeScreen extends StatelessWidget {
     this.volunteerViewModel,
     this.reliefMapViewModel,
     this.deliveryTrackingViewModel,
+    this.emergencyInfoViewModel,
   });
 
   final HomeViewModel viewModel;
@@ -46,6 +48,7 @@ class HomeScreen extends StatelessWidget {
   final VolunteerViewModel? volunteerViewModel;
   final ReliefMapViewModel? reliefMapViewModel;
   final DeliveryTrackingViewModel? deliveryTrackingViewModel;
+  final EmergencyInfoViewModel? emergencyInfoViewModel;
 
   BadgeTone _roleTone(UserRole role) {
     return switch (role) {
@@ -154,6 +157,14 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
             actions: [
+              if (emergencyInfoViewModel != null)
+                IconButton(
+                  tooltip: 'Emergency info',
+                  icon: const Icon(Icons.health_and_safety_outlined),
+                  onPressed: () {
+                    Navigator.of(context).pushNamed(AppRoutes.emergencyInfo);
+                  },
+                ),
               if (reliefMapViewModel != null)
                 IconButton(
                   tooltip: 'Relief map',
@@ -378,6 +389,30 @@ class HomeScreen extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.deliveryTracking);
+              },
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        if (emergencyInfoViewModel != null) ...[
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: AppColors.errorSoft,
+                foregroundColor: AppColors.error,
+                child: const Icon(Icons.health_and_safety_outlined),
+              ),
+              title: Text(
+                'Emergency & safety',
+                style: theme.textTheme.titleMedium,
+              ),
+              subtitle: Text(
+                '${emergencyInfoViewModel!.contacts.length} hotlines • ${emergencyInfoViewModel!.guidelines.length} safety guides',
+                style: theme.textTheme.bodyMedium,
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.of(context).pushNamed(AppRoutes.emergencyInfo);
               },
             ),
           ),
