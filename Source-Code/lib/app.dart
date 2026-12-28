@@ -6,12 +6,14 @@ import 'package:dropora/data/repositories/gps_location_repository.dart';
 import 'package:dropora/data/repositories/inventory_repository.dart';
 import 'package:dropora/data/repositories/relief_location_repository.dart';
 import 'package:dropora/data/repositories/relief_request_repository.dart';
+import 'package:dropora/data/repositories/route_planning_repository.dart';
 import 'package:dropora/data/repositories/volunteer_repository.dart';
 import 'package:dropora/data/services/auth_service.dart';
 import 'package:dropora/data/services/gps_location_service.dart';
 import 'package:dropora/data/services/inventory_service.dart';
 import 'package:dropora/data/services/relief_location_service.dart';
 import 'package:dropora/data/services/relief_request_service.dart';
+import 'package:dropora/data/services/route_planning_service.dart';
 import 'package:dropora/data/services/volunteer_service.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
@@ -21,6 +23,7 @@ import 'package:dropora/viewmodels/onboarding_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_map_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_request_viewmodel.dart';
+import 'package:dropora/viewmodels/route_planning_viewmodel.dart';
 import 'package:dropora/viewmodels/volunteer_viewmodel.dart';
 import 'package:dropora/views/screens/auth/forgot_password_screen.dart';
 import 'package:dropora/views/screens/auth/login_screen.dart';
@@ -32,6 +35,7 @@ import 'package:dropora/views/screens/onboarding_screen.dart';
 import 'package:dropora/views/screens/profile_screen.dart';
 import 'package:dropora/views/screens/relief_map_screen.dart';
 import 'package:dropora/views/screens/relief_requests_screen.dart';
+import 'package:dropora/views/screens/route_planning_screen.dart';
 import 'package:dropora/views/screens/splash_screen.dart';
 import 'package:dropora/views/screens/volunteers_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,6 +53,7 @@ class DroporaApp extends StatelessWidget {
     this.volunteerViewModel,
     this.reliefMapViewModel,
     this.locationViewModel,
+    this.routePlanningViewModel,
     this.initialRoute = AppRoutes.splash,
     this.splashDuration = const Duration(milliseconds: 1800),
   });
@@ -63,6 +68,7 @@ class DroporaApp extends StatelessWidget {
   final VolunteerViewModel? volunteerViewModel;
   final ReliefMapViewModel? reliefMapViewModel;
   final LocationViewModel? locationViewModel;
+  final RoutePlanningViewModel? routePlanningViewModel;
   final String initialRoute;
   final Duration splashDuration;
 
@@ -97,6 +103,10 @@ class DroporaApp extends StatelessWidget {
         LocationViewModel(
           const DeviceGpsLocationRepository(GeolocatorGpsService()),
         );
+    final resolvedRouteVm = routePlanningViewModel ??
+        (RoutePlanningViewModel(
+          LocalRoutePlanningRepository(LocalRoutePlanningService()),
+        )..loadRoute());
 
     final routes = <String, WidgetBuilder>{
       AppRoutes.splash: (_) => SplashScreen(
@@ -127,6 +137,10 @@ class DroporaApp extends StatelessWidget {
             viewModel: resolvedMapVm,
             authViewModel: resolvedAuthVm,
             locationViewModel: resolvedLocationVm,
+          ),
+      AppRoutes.routePlanner: (_) => RoutePlanningScreen(
+            viewModel: resolvedRouteVm,
+            authViewModel: resolvedAuthVm,
           ),
       AppRoutes.locationSettings: (_) => LocationSettingsScreen(
             viewModel: resolvedLocationVm,

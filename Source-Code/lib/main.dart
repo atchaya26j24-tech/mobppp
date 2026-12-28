@@ -6,12 +6,14 @@ import 'package:dropora/data/repositories/gps_location_repository.dart';
 import 'package:dropora/data/repositories/inventory_repository.dart';
 import 'package:dropora/data/repositories/relief_location_repository.dart';
 import 'package:dropora/data/repositories/relief_request_repository.dart';
+import 'package:dropora/data/repositories/route_planning_repository.dart';
 import 'package:dropora/data/repositories/volunteer_repository.dart';
 import 'package:dropora/data/services/gps_location_service.dart';
 import 'package:dropora/data/services/inventory_service.dart';
 import 'package:dropora/data/services/local_storage_service.dart';
 import 'package:dropora/data/services/relief_location_service.dart';
 import 'package:dropora/data/services/relief_request_service.dart';
+import 'package:dropora/data/services/route_planning_service.dart';
 import 'package:dropora/data/services/volunteer_service.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
@@ -21,6 +23,7 @@ import 'package:dropora/viewmodels/onboarding_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_map_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_request_viewmodel.dart';
+import 'package:dropora/viewmodels/route_planning_viewmodel.dart';
 import 'package:dropora/viewmodels/volunteer_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,6 +61,9 @@ Future<void> main() async {
   final locationViewModel = LocationViewModel(
     const DeviceGpsLocationRepository(GeolocatorGpsService()),
   );
+  final routePlanningViewModel = RoutePlanningViewModel(
+    LocalRoutePlanningRepository(LocalRoutePlanningService()),
+  )..loadRoute();
 
   runApp(
     DroporaApp(
@@ -71,6 +77,7 @@ Future<void> main() async {
       volunteerViewModel: volunteerViewModel,
       reliefMapViewModel: reliefMapViewModel,
       locationViewModel: locationViewModel,
+      routePlanningViewModel: routePlanningViewModel,
     ),
   );
 }

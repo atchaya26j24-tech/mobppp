@@ -93,6 +93,13 @@ class ReliefMapScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Relief Map'),
             actions: [
+              IconButton(
+                tooltip: 'Route planner',
+                icon: const Icon(Icons.route_outlined),
+                onPressed: () {
+                  Navigator.of(context).pushNamed(AppRoutes.routePlanner);
+                },
+              ),
               if (locationViewModel != null)
                 IconButton(
                   tooltip: 'GPS & permissions',
