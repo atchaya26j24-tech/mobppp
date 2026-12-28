@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [67449fa] - 2026-12-28 14:25:30 IST
+
+- **Progression**: `8598623` --> `258a6e3` --> `67449fa`
+- **Old Commit Hash**: `8598623`
+- **New Commit Hash**: `67449fa`
+- **Timestamp (IST)**: `2026-12-28 14:25:30 IST`
+- **Commit Message**: `prompt-13: location permissions and GPS services`
+
+### Progression Summary
+Added `geolocator` (^14.2.0) to Source-Code/pubspec.yaml and implemented DeviceLocation, LocationAccessState (unknown, serviceDisabled, permissionDenied, permissionDeniedForever, granted), GpsLocationService/GeolocatorGpsService, DeviceGpsLocationRepository, and LocationViewModel.
+Built LocationSettingsScreen displaying GPS status badges, last recorded coordinates/accuracy, permission request & refresh controls, and conditional shortcuts to open device location or app settings.
+Wired `/location-settings` in AppRoutes, DroporaApp, and main.dart, and added a GPS & permissions icon button in ReliefMapScreen's AppBar.
+Verified with flutter analyze (No issues found!) and flutter test (34/34 tests passed after removing an invalid `const` in location_settings_screen_test.dart).
+
+### Keylogger Report
+The newest file in setup/keylogger/Windows/logs/, 2026-12-28__13-01-44.log (1 byte), contains no recorded activity.
+The latest active log, 2026-12-28__12-31-12.log (565 bytes), was last updated at 12:55:49 PM and reflects the earlier prompt-12 request only.
+No new keylogger entries were captured for the prompt-13 request; all Dart code and tests were written by the assistant.
+Keylogger logs and executables remain unstaged and excluded from Git.
+
+---
+
 ## [8598623] - 2026-12-28 13:02:26 IST
 
 - **Progression**: `926bd88` --> `cae463f` --> `8598623`
