@@ -1,4 +1,5 @@
 import 'package:dropora/core/constants/app_constants.dart';
+import 'package:dropora/core/localization/app_localizations.dart';
 import 'package:dropora/core/routes/app_routes.dart';
 import 'package:dropora/core/theme/app_colors.dart';
 import 'package:dropora/core/theme/app_spacing.dart';
@@ -13,6 +14,7 @@ import 'package:dropora/viewmodels/profile_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_map_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_request_viewmodel.dart';
 import 'package:dropora/viewmodels/reports_viewmodel.dart';
+import 'package:dropora/viewmodels/settings_viewmodel.dart';
 import 'package:dropora/viewmodels/volunteer_viewmodel.dart';
 import 'package:dropora/views/screens/inventory_screen.dart';
 import 'package:dropora/views/screens/profile_screen.dart';
@@ -42,6 +44,7 @@ class HomeScreen extends StatelessWidget {
     this.emergencyInfoViewModel,
     this.reportsViewModel,
     this.offlineSyncViewModel,
+    this.settingsViewModel,
   });
 
   final HomeViewModel viewModel;
@@ -55,6 +58,7 @@ class HomeScreen extends StatelessWidget {
   final EmergencyInfoViewModel? emergencyInfoViewModel;
   final ReportsViewModel? reportsViewModel;
   final OfflineSyncViewModel? offlineSyncViewModel;
+  final SettingsViewModel? settingsViewModel;
 
   BadgeTone _roleTone(UserRole role) {
     return switch (role) {
@@ -94,13 +98,14 @@ class HomeScreen extends StatelessWidget {
         final canCreate = role.canCreateItems;
         final canDelete = role.canDeleteItems;
 
+        final l10n = AppLocalizations.of(context);
         final tabs = <({Widget body, NavigationDestination destination})>[
           (
             body: _buildDashboardTab(context, role, canCreate, canDelete),
-            destination: const NavigationDestination(
-              icon: Icon(Icons.dashboard_outlined),
-              selectedIcon: Icon(Icons.dashboard),
-              label: 'Home',
+            destination: NavigationDestination(
+              icon: const Icon(Icons.dashboard_outlined),
+              selectedIcon: const Icon(Icons.dashboard),
+              label: l10n.navHome,
             ),
           ),
           if (reliefRequestViewModel != null)
@@ -110,10 +115,10 @@ class HomeScreen extends StatelessWidget {
                 authViewModel: authViewModel,
                 showAppBar: false,
               ),
-              destination: const NavigationDestination(
-                icon: Icon(Icons.volunteer_activism_outlined),
-                selectedIcon: Icon(Icons.volunteer_activism),
-                label: 'Relief',
+              destination: NavigationDestination(
+                icon: const Icon(Icons.volunteer_activism_outlined),
+                selectedIcon: const Icon(Icons.volunteer_activism),
+                label: l10n.navRelief,
               ),
             ),
           if (inventoryViewModel != null)
@@ -123,18 +128,18 @@ class HomeScreen extends StatelessWidget {
                 authViewModel: authViewModel,
                 showAppBar: false,
               ),
-              destination: const NavigationDestination(
-                icon: Icon(Icons.inventory_2_outlined),
-                selectedIcon: Icon(Icons.inventory_2),
-                label: 'Inventory',
+              destination: NavigationDestination(
+                icon: const Icon(Icons.inventory_2_outlined),
+                selectedIcon: const Icon(Icons.inventory_2),
+                label: l10n.navInventory,
               ),
             ),
           (
             body: _buildWorkspaceTab(context),
-            destination: const NavigationDestination(
-              icon: Icon(Icons.palette_outlined),
-              selectedIcon: Icon(Icons.palette),
-              label: 'UI Kit',
+            destination: NavigationDestination(
+              icon: const Icon(Icons.palette_outlined),
+              selectedIcon: const Icon(Icons.palette),
+              label: l10n.navUiKit,
             ),
           ),
           if (profileViewModel != null)
@@ -143,10 +148,10 @@ class HomeScreen extends StatelessWidget {
                 viewModel: profileViewModel!,
                 showAppBar: false,
               ),
-              destination: const NavigationDestination(
-                icon: Icon(Icons.person_outline),
-                selectedIcon: Icon(Icons.person),
-                label: 'Profile',
+              destination: NavigationDestination(
+                icon: const Icon(Icons.person_outline),
+                selectedIcon: const Icon(Icons.person),
+                label: l10n.navProfile,
               ),
             ),
         ];
@@ -250,6 +255,7 @@ class HomeScreen extends StatelessWidget {
   ) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
     final filtered = viewModel.filteredItems;
     final percent = (viewModel.completionRate * 100).round();
 
@@ -274,7 +280,7 @@ class HomeScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Welcome, ${_greetingName()}',
+                            l10n.welcomeGreeting(_greetingName()),
                             style: theme.textTheme.headlineMedium,
                           ),
                           const SizedBox(height: AppSpacing.xs),
@@ -475,6 +481,31 @@ class HomeScreen extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.offlineSync);
+              },
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        if (settingsViewModel != null) ...[
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: scheme.secondaryContainer,
+                foregroundColor: scheme.onSecondaryContainer,
+                child: const Icon(Icons.translate_outlined),
+              ),
+              title: Text(
+                l10n.languageAndAccessibility,
+                style: theme.textTheme.titleMedium,
+              ),
+              subtitle: Text(
+                '${settingsViewModel!.locale.languageCode == 'ta' ? 'தமிழ்' : 'English'} • ${(settingsViewModel!.textScaleFactor * 100).round()}% text${settingsViewModel!.highContrast ? ' • High contrast' : ''}',
+                style: theme.textTheme.bodyMedium,
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.of(context)
+                    .pushNamed(AppRoutes.accessibilitySettings);
               },
             ),
           ),

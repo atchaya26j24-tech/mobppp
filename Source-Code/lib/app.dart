@@ -1,4 +1,5 @@
 import 'package:dropora/core/constants/app_constants.dart';
+import 'package:dropora/core/localization/app_localizations.dart';
 import 'package:dropora/core/routes/app_routes.dart';
 import 'package:dropora/core/theme/app_theme.dart';
 import 'package:dropora/data/repositories/auth_repository.dart';
@@ -36,7 +37,9 @@ import 'package:dropora/viewmodels/relief_map_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_request_viewmodel.dart';
 import 'package:dropora/viewmodels/reports_viewmodel.dart';
 import 'package:dropora/viewmodels/route_planning_viewmodel.dart';
+import 'package:dropora/viewmodels/settings_viewmodel.dart';
 import 'package:dropora/viewmodels/volunteer_viewmodel.dart';
+import 'package:dropora/views/screens/accessibility_settings_screen.dart';
 import 'package:dropora/views/screens/auth/forgot_password_screen.dart';
 import 'package:dropora/views/screens/auth/login_screen.dart';
 import 'package:dropora/views/screens/auth/register_screen.dart';
@@ -75,6 +78,7 @@ class DroporaApp extends StatelessWidget {
     this.emergencyInfoViewModel,
     this.reportsViewModel,
     this.offlineSyncViewModel,
+    this.settingsViewModel,
     this.initialRoute = AppRoutes.splash,
     this.splashDuration = const Duration(milliseconds: 1800),
   });
@@ -94,6 +98,7 @@ class DroporaApp extends StatelessWidget {
   final EmergencyInfoViewModel? emergencyInfoViewModel;
   final ReportsViewModel? reportsViewModel;
   final OfflineSyncViewModel? offlineSyncViewModel;
+  final SettingsViewModel? settingsViewModel;
   final String initialRoute;
   final Duration splashDuration;
 
@@ -150,6 +155,8 @@ class DroporaApp extends StatelessWidget {
             LocalOfflineSyncService(InMemoryCacheStore()),
           ),
         )..loadSyncState());
+    final resolvedSettingsVm =
+        settingsViewModel ?? SettingsViewModel(InMemoryCacheStore());
 
     final routes = <String, WidgetBuilder>{
       AppRoutes.splash: (_) => SplashScreen(
@@ -202,6 +209,9 @@ class DroporaApp extends StatelessWidget {
             viewModel: resolvedSyncVm,
             authViewModel: resolvedAuthVm,
           ),
+      AppRoutes.accessibilitySettings: (_) => AccessibilitySettingsScreen(
+            viewModel: resolvedSettingsVm,
+          ),
       AppRoutes.locationSettings: (_) => LocationSettingsScreen(
             viewModel: resolvedLocationVm,
           ),
@@ -218,25 +228,52 @@ class DroporaApp extends StatelessWidget {
             emergencyInfoViewModel: resolvedEmergencyVm,
             reportsViewModel: resolvedReportsVm,
             offlineSyncViewModel: resolvedSyncVm,
+            settingsViewModel: resolvedSettingsVm,
           ),
     };
 
-    return MaterialApp(
-      title: AppConstants.appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      initialRoute: initialRoute,
-      onGenerateInitialRoutes: (routeName) {
-        final builder = routes[routeName] ?? routes[AppRoutes.splash]!;
-        return [
-          MaterialPageRoute<void>(
-            settings: RouteSettings(name: routeName),
-            builder: builder,
-          ),
-        ];
+    return ListenableBuilder(
+      listenable: resolvedSettingsVm,
+      builder: (context, _) {
+        final lightTheme = resolvedSettingsVm.highContrast
+            ? AppTheme.highContrastLight
+            : AppTheme.light;
+        final darkTheme = resolvedSettingsVm.highContrast
+            ? AppTheme.highContrastDark
+            : AppTheme.dark;
+
+        return MaterialApp(
+          title: AppConstants.appName,
+          debugShowCheckedModeBanner: false,
+          theme: lightTheme,
+          darkTheme: darkTheme,
+          builder: (context, child) {
+            final mediaQuery = MediaQuery.of(context);
+            return AppLocalizationsScope(
+              locale: resolvedSettingsVm.locale,
+              child: MediaQuery(
+                data: mediaQuery.copyWith(
+                  textScaler:
+                      TextScaler.linear(resolvedSettingsVm.textScaleFactor),
+                  disableAnimations: resolvedSettingsVm.reducedMotion,
+                ),
+                child: child ?? const SizedBox.shrink(),
+              ),
+            );
+          },
+          initialRoute: initialRoute,
+          onGenerateInitialRoutes: (routeName) {
+            final builder = routes[routeName] ?? routes[AppRoutes.splash]!;
+            return [
+              MaterialPageRoute<void>(
+                settings: RouteSettings(name: routeName),
+                builder: builder,
+              ),
+            ];
+          },
+          routes: routes,
+        );
       },
-      routes: routes,
     );
   }
 }

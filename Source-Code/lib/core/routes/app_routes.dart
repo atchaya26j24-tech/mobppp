@@ -17,6 +17,7 @@ class AppRoutes {
   static const String emergencyInfo = '/emergency-info';
   static const String reports = '/reports';
   static const String offlineSync = '/offline-sync';
+  static const String accessibilitySettings = '/accessibility-settings';
   static const String locationSettings = '/location-settings';
   static const String profile = '/profile';
 }

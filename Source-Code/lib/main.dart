@@ -36,6 +36,7 @@ import 'package:dropora/viewmodels/relief_map_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_request_viewmodel.dart';
 import 'package:dropora/viewmodels/reports_viewmodel.dart';
 import 'package:dropora/viewmodels/route_planning_viewmodel.dart';
+import 'package:dropora/viewmodels/settings_viewmodel.dart';
 import 'package:dropora/viewmodels/volunteer_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -90,6 +91,8 @@ Future<void> main() async {
       LocalOfflineSyncService(const SharedPreferencesCacheStore()),
     ),
   )..loadSyncState();
+  final settingsViewModel =
+      SettingsViewModel(const SharedPreferencesCacheStore())..loadSettings();
 
   runApp(
     DroporaApp(
@@ -108,6 +111,7 @@ Future<void> main() async {
       emergencyInfoViewModel: emergencyInfoViewModel,
       reportsViewModel: reportsViewModel,
       offlineSyncViewModel: offlineSyncViewModel,
+      settingsViewModel: settingsViewModel,
     ),
   );
 }

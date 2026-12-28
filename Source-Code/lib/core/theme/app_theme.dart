@@ -8,8 +8,28 @@ class AppTheme {
 
   static ThemeData get light => _buildTheme(AppColors.lightScheme);
   static ThemeData get dark => _buildTheme(AppColors.darkScheme);
+  static ThemeData get highContrastLight => _buildTheme(
+        AppColors.lightScheme.copyWith(
+          outline: Colors.black,
+          outlineVariant: Colors.black54,
+          onSurface: Colors.black,
+        ),
+        highContrast: true,
+      );
+  static ThemeData get highContrastDark => _buildTheme(
+        AppColors.darkScheme.copyWith(
+          outline: Colors.white,
+          outlineVariant: Colors.white70,
+          onSurface: Colors.white,
+          surface: const Color(0xFF0A0D12),
+        ),
+        highContrast: true,
+      );
 
-  static ThemeData _buildTheme(ColorScheme scheme) {
+  static ThemeData _buildTheme(
+    ColorScheme scheme, {
+    bool highContrast = false,
+  }) {
     final textTheme = AppTypography.buildTextTheme(scheme.brightness);
     final isDark = scheme.brightness == Brightness.dark;
     final scaffoldBg =
@@ -34,7 +54,10 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          side: BorderSide(color: scheme.outlineVariant),
+          side: BorderSide(
+            color: highContrast ? scheme.outline : scheme.outlineVariant,
+            width: highContrast ? 1.5 : 1.0,
+          ),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
