@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bb15b04] - 2026-12-28 10:44:39 IST
+
+- **Progression**: `84c9370` --> `bb15b04`
+- **Old Commit Hash**: `84c9370`
+- **New Commit Hash**: `bb15b04`
+- **Timestamp (IST)**: `2026-12-28 10:44:39 IST`
+- **Commit Message**: `prompt-1: initial Android project setup and Gradle configuration`
+
+### Progression Summary
+Merged origin/main (9a1aadc) with unrelated history into local main as 84c9370 while keeping the local README.md so pushes can fast-forward without force-pushing.
+Scaffolded the Dropora Flutter app (com.example.dropora, android and web platforms) inside Source-Code/ with 33 tracked files and preserved Source-Code/README.md.
+Configured Kotlin DSL Gradle (Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20, Java 17, AndroidX enabled) and set the Android app label to Dropora in AndroidManifest.xml.
+Kept android/local.properties, build junk, IDE files, and untracked keylogger artifacts out of the commit.
+
+### Keylogger Report
+The newest file in setup/keylogger/Windows/logs/, 2026-12-28__10-37-36.log, is currently 0 bytes with no recorded keystrokes.
+The newest non-empty log, 2026-12-28__10-01-22.log (1,154 bytes), captures the earlier remote setup, Prompt 1 baseline commit, and the "inital Dropora project upload" commit plus push attempts.
+Because this Flutter scaffolding and Gradle setup were executed directly by the assistant, those changes are not logged in the keylogger file.
+Keylogger logs and executables remain unstaged and excluded from this commit.
+
+---
+
 ## [28d3e91] - 2026-12-28 10:12:01 IST
 
 - **Progression**: `050b375` --> `28d3e91`
