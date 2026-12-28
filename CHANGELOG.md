@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2e8da6e] - 2026-12-28 14:29:40 IST
+
+- **Progression**: `67449fa` --> `033fb28` --> `2e8da6e`
+- **Old Commit Hash**: `67449fa`
+- **New Commit Hash**: `2e8da6e`
+- **Timestamp (IST)**: `2026-12-28 14:29:40 IST`
+- **Commit Message**: `prompt-14: route planning and multiple delivery stops`
+
+### Progression Summary
+Added DeliveryStop, StopStatus (pending, enRoute, delivered, skipped), and DeliveryRouteMeta models along with seeded LocalRoutePlanningService (4-stop relief loop), RoutePlanningRepository, and RoutePlanningViewModel.
+Implemented real Haversine distance calculations across consecutive stops, ETA estimation, stop reordering (`moveStop`), status updates, stop addition/removal, and nearest-neighbor `optimizeStopOrder()` preserving stop 0 as origin.
+Built AddDeliveryStopSheet (with coordinate validation) and RoutePlanningScreen (route summary card, progress bar, Stops/Delivered/Distance KPIs, Optimize action, role-gated controls), and wired `/route-planner` from ReliefMapScreen's AppBar.
+Verified with flutter analyze (No issues found!) and flutter test (37/37 tests passed, including new RoutePlanningViewModel unit tests and RoutePlanningScreen widget tests).
+
+### Keylogger Report
+The newest file, setup/keylogger/Windows/logs/2026-12-28__14-28-43.log (1 byte), contains no recorded activity yet.
+The latest active log, setup/keylogger/Windows/logs/2026-12-28__13-01-44.log (273 bytes), directly matches both the prompt-13 GPS request and the prompt-14 route planning request.
+All new Dart models, services, ViewModels, screens, and tests were written by the assistant after those prompts.
+Keylogger logs and executables remain unstaged and excluded from Git.
+
+---
+
 ## [67449fa] - 2026-12-28 14:25:30 IST
 
 - **Progression**: `8598623` --> `258a6e3` --> `67449fa`
