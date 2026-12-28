@@ -1,6 +1,13 @@
 import 'package:dropora/core/constants/app_constants.dart';
+import 'package:dropora/core/theme/app_spacing.dart';
+import 'package:dropora/data/models/drop_item.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
+import 'package:dropora/views/widgets/app_text_field.dart';
 import 'package:dropora/views/widgets/drop_item_card.dart';
+import 'package:dropora/views/widgets/empty_state_view.dart';
+import 'package:dropora/views/widgets/primary_button.dart';
+import 'package:dropora/views/widgets/section_header.dart';
+import 'package:dropora/views/widgets/status_badge.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -17,41 +24,27 @@ class HomeScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: const Text(AppConstants.appName),
+            actions: const [
+              Padding(
+                padding: EdgeInsets.only(right: AppSpacing.lg),
+                child: Center(
+                  child: StatusBadge(label: 'M3 Theme', tone: BadgeTone.info),
+                ),
+              ),
+            ],
           ),
           body: viewModel.isLoading
               ? const Center(child: CircularProgressIndicator())
-              : items.isEmpty
-                  ? const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Text(
-                          'Dropora MVVM architecture ready.\nTap + to add an item.',
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(16),
-                      itemCount: items.length,
-                      itemBuilder: (context, index) {
-                        final item = items[index];
-                        return DropItemCard(
-                          item: item,
-                          onToggle: () => viewModel.toggleItem(item.id),
-                        );
-                      },
-                    ),
-          floatingActionButton: FloatingActionButton(
-            onPressed: () {
-              final nextNumber = items.length + 1;
-              viewModel.addItem(
-                title: 'Item $nextNumber',
-                description: 'Created via HomeViewModel',
-              );
-            },
-            tooltip: 'Add item',
-            child: const Icon(Icons.add),
-          ),
+              : viewModel.selectedTabIndex == 0
+                  ? _buildHomeTab(items)
+                  : _buildWorkspaceTab(context),
+          floatingActionButton: viewModel.selectedTabIndex == 0
+              ? FloatingActionButton(
+                  onPressed: () => _addSampleItem(items.length + 1),
+                  tooltip: 'Add item',
+                  child: const Icon(Icons.add),
+                )
+              : null,
           bottomNavigationBar: NavigationBar(
             selectedIndex: viewModel.selectedTabIndex,
             onDestinationSelected: viewModel.selectTab,
@@ -62,14 +55,137 @@ class HomeScreen extends StatelessWidget {
                 label: 'Home',
               ),
               NavigationDestination(
-                icon: Icon(Icons.layers_outlined),
-                selectedIcon: Icon(Icons.layers),
-                label: 'Workspace',
+                icon: Icon(Icons.palette_outlined),
+                selectedIcon: Icon(Icons.palette),
+                label: 'UI Kit',
               ),
             ],
           ),
         );
       },
+    );
+  }
+
+  void _addSampleItem(int nextNumber) {
+    viewModel.addItem(
+      title: 'Item $nextNumber',
+      description: 'Created via HomeViewModel',
+    );
+  }
+
+  Widget _buildHomeTab(List<DropItem> items) {
+    if (items.isEmpty) {
+      return EmptyStateView(
+        icon: Icons.layers_outlined,
+        title: 'Ready to build',
+        description: 'Dropora MVVM architecture ready.\nTap + to add an item.',
+        actionLabel: 'Add sample item',
+        onActionPressed: () => _addSampleItem(1),
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      itemCount: items.length + 1,
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          final doneCount = items.where((item) => item.isCompleted).length;
+          return SectionHeader(
+            title: 'Workspace items',
+            subtitle: '$doneCount of ${items.length} completed',
+          );
+        }
+        final item = items[index - 1];
+        return DropItemCard(
+          item: item,
+          onToggle: () => viewModel.toggleItem(item.id),
+        );
+      },
+    );
+  }
+
+  Widget _buildWorkspaceTab(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      children: [
+        const SectionHeader(
+          title: 'Typography',
+          subtitle: 'Shared Dropora Material 3 text scale',
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Headline Medium', style: textTheme.headlineMedium),
+                const SizedBox(height: AppSpacing.xs),
+                Text('Title Large', style: textTheme.titleLarge),
+                const SizedBox(height: AppSpacing.xs),
+                Text('Title Medium', style: textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.xs),
+                Text('Body Large — primary readable copy.',
+                    style: textTheme.bodyLarge),
+                const SizedBox(height: AppSpacing.xs),
+                Text('Body Medium — supporting secondary copy.',
+                    style: textTheme.bodyMedium),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        const SectionHeader(
+          title: 'Status badges',
+          subtitle: 'Semantic feedback pills',
+        ),
+        const SizedBox(height: AppSpacing.md),
+        const Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            StatusBadge(label: 'Neutral', tone: BadgeTone.neutral),
+            StatusBadge(label: 'Info', tone: BadgeTone.info),
+            StatusBadge(label: 'Success', tone: BadgeTone.success),
+            StatusBadge(label: 'Warning', tone: BadgeTone.warning),
+            StatusBadge(label: 'Error', tone: BadgeTone.error),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        const SectionHeader(
+          title: 'Inputs & buttons',
+          subtitle: 'Reusable form controls',
+        ),
+        const SizedBox(height: AppSpacing.md),
+        const AppTextField(
+          label: 'Workspace note',
+          hintText: 'Write a quick note...',
+          prefixIcon: Icons.edit_outlined,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Row(
+          children: [
+            Expanded(
+              child: PrimaryButton(
+                label: 'Primary',
+                icon: Icons.check,
+                onPressed: () {},
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: PrimaryButton(
+                label: 'Outlined',
+                variant: ButtonVariant.outlined,
+                onPressed: () {},
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
