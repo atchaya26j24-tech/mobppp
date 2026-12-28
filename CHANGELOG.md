@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [21ab591] - 2026-12-28 14:51:02 IST
+
+- **Progression**: `d345c41` --> `0927ae5` --> `21ab591`
+- **Old Commit Hash**: `d345c41`
+- **New Commit Hash**: `21ab591`
+- **Timestamp (IST)**: `2026-12-28 14:51:02 IST`
+- **Commit Message**: `prompt-16: relief delivery route sheet generation`
+
+### Progression Summary
+Added RouteSheetEntry and DeliveryRouteSheet models (`lib/data/models/route_sheet.dart`) supporting printable plain-text manifest output (`toPlainText()`) and RFC-4180 escaped CSV export (`toCsv()`).
+Implemented RouteSheetGenerator (`lib/core/utils/route_sheet_generator.dart`) computing sheet ID, timestamp, leg/cumulative distances, compass bearings, ETA, and delivered/remaining stop counts, exposed via `RoutePlanningViewModel.buildRouteSheet()`.
+Built RouteSheetScreen with header summary card, Stops/Distance/ETA KPIs, numbered manifest stop cards, Plain Text / CSV export preview toggle, and Clipboard copy with SnackBar feedback, wired to `/route-sheet` from RoutePlanningScreen's AppBar.
+Verified with flutter analyze (No issues found!) and flutter test (44/44 tests passed, including new generator unit tests and RouteSheetScreen widget test).
+
+### Keylogger Report
+The newest file in setup/keylogger/Windows/logs/, 2026-12-28__14-28-43.log (1 byte), remains empty since 2:28:43 PM.
+The latest active log, 2026-12-28__13-01-44.log (273 bytes), was last modified at 1:08:13 PM and reflects earlier prompt-13 and prompt-14 requests.
+No new keylogger entries were recorded or flushed for the prompt-16 request submitted in chat.
+All route sheet models, generator utilities, screen UI, and tests were written by the assistant; keylogger logs and executables remain unstaged and excluded from Git.
+
+---
+
 ## [d345c41] - 2026-12-28 14:46:52 IST
 
 - **Progression**: `2e8da6e` --> `0c24913` --> `d345c41`
