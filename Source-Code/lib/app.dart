@@ -60,7 +60,7 @@ import 'package:dropora/views/screens/splash_screen.dart';
 import 'package:dropora/views/screens/volunteers_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DroporaApp extends StatelessWidget {
+class DroporaApp extends StatefulWidget {
   const DroporaApp({
     super.key,
     required this.homeViewModel,
@@ -103,64 +103,144 @@ class DroporaApp extends StatelessWidget {
   final Duration splashDuration;
 
   @override
+  State<DroporaApp> createState() => _DroporaAppState();
+}
+
+class _DroporaAppState extends State<DroporaApp> {
+  late final OnboardingViewModel _onboardingVm;
+  late final AuthRepository _authRepo;
+  late final AuthViewModel _authVm;
+  late final ProfileViewModel _profileVm;
+  late final ReliefRequestViewModel _reliefVm;
+  late final InventoryViewModel _inventoryVm;
+  late final VolunteerViewModel _volunteerVm;
+  late final ReliefMapViewModel _mapVm;
+  late final LocationViewModel _locationVm;
+  late final RoutePlanningViewModel _routeVm;
+  late final DeliveryTrackingViewModel _trackingVm;
+  late final EmergencyInfoViewModel _emergencyVm;
+  late final ReportsViewModel _reportsVm;
+  late final OfflineSyncViewModel _syncVm;
+  late final SettingsViewModel _settingsVm;
+  final List<ChangeNotifier> _ownedNotifiers = <ChangeNotifier>[];
+
+  T _own<T extends ChangeNotifier>(T? provided, T Function() create) {
+    if (provided != null) return provided;
+    final instance = create();
+    _ownedNotifiers.add(instance);
+    return instance;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _onboardingVm = _own(widget.onboardingViewModel, OnboardingViewModel.new);
+    _authRepo =
+        widget.authRepository ?? LocalAuthRepository(LocalAuthService());
+    _authVm = _own(widget.authViewModel, () => AuthViewModel(_authRepo));
+    _profileVm = _own(
+      widget.profileViewModel,
+      () => ProfileViewModel(
+        authRepository: _authRepo,
+        authViewModel: _authVm,
+      ),
+    );
+    _reliefVm = _own(
+      widget.reliefRequestViewModel,
+      () => ReliefRequestViewModel(
+        LocalReliefRequestRepository(LocalReliefRequestService()),
+      )..loadRequests(),
+    );
+    _inventoryVm = _own(
+      widget.inventoryViewModel,
+      () => InventoryViewModel(
+        LocalInventoryRepository(LocalInventoryService()),
+      )..loadItems(),
+    );
+    _volunteerVm = _own(
+      widget.volunteerViewModel,
+      () => VolunteerViewModel(
+        LocalVolunteerRepository(LocalVolunteerService()),
+      )..loadVolunteers(),
+    );
+    _mapVm = _own(
+      widget.reliefMapViewModel,
+      () => ReliefMapViewModel(
+        LocalReliefLocationRepository(LocalReliefLocationService()),
+      )..loadLocations(),
+    );
+    _locationVm = _own(
+      widget.locationViewModel,
+      () => LocationViewModel(
+        const DeviceGpsLocationRepository(GeolocatorGpsService()),
+      ),
+    );
+    _routeVm = _own(
+      widget.routePlanningViewModel,
+      () => RoutePlanningViewModel(
+        LocalRoutePlanningRepository(LocalRoutePlanningService()),
+      )..loadRoute(),
+    );
+    _trackingVm = _own(
+      widget.deliveryTrackingViewModel,
+      () => DeliveryTrackingViewModel(
+        LocalDeliveryTrackingRepository(LocalDeliveryTrackingService()),
+      )..loadShipments(),
+    );
+    _emergencyVm = _own(
+      widget.emergencyInfoViewModel,
+      () => EmergencyInfoViewModel(
+        const LocalEmergencyInfoRepository(LocalEmergencyInfoService()),
+      )..loadEmergencyInfo(),
+    );
+    _reportsVm = _own(
+      widget.reportsViewModel,
+      () => ReportsViewModel(
+        const LocalReportsRepository(LocalReportsService()),
+      )..loadReports(),
+    );
+    _syncVm = _own(
+      widget.offlineSyncViewModel,
+      () => OfflineSyncViewModel(
+        LocalOfflineSyncRepository(
+          LocalOfflineSyncService(InMemoryCacheStore()),
+        ),
+      )..loadSyncState(),
+    );
+    _settingsVm = _own(
+      widget.settingsViewModel,
+      () => SettingsViewModel(InMemoryCacheStore()),
+    );
+  }
+
+  @override
+  void dispose() {
+    for (final notifier in _ownedNotifiers) {
+      notifier.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final resolvedOnboardingVm = onboardingViewModel ?? OnboardingViewModel();
-    final resolvedAuthRepo =
-        authRepository ?? LocalAuthRepository(LocalAuthService());
-    final resolvedAuthVm = authViewModel ?? AuthViewModel(resolvedAuthRepo);
-    final resolvedProfileVm = profileViewModel ??
-        ProfileViewModel(
-          authRepository: resolvedAuthRepo,
-          authViewModel: resolvedAuthVm,
-        );
-    final resolvedReliefVm = reliefRequestViewModel ??
-        (ReliefRequestViewModel(
-          LocalReliefRequestRepository(LocalReliefRequestService()),
-        )..loadRequests());
-    final resolvedInventoryVm = inventoryViewModel ??
-        (InventoryViewModel(
-          LocalInventoryRepository(LocalInventoryService()),
-        )..loadItems());
-    final resolvedVolunteerVm = volunteerViewModel ??
-        (VolunteerViewModel(
-          LocalVolunteerRepository(LocalVolunteerService()),
-        )..loadVolunteers());
-    final resolvedMapVm = reliefMapViewModel ??
-        (ReliefMapViewModel(
-          LocalReliefLocationRepository(LocalReliefLocationService()),
-        )..loadLocations());
-    final resolvedLocationVm = locationViewModel ??
-        LocationViewModel(
-          const DeviceGpsLocationRepository(GeolocatorGpsService()),
-        );
-    final resolvedRouteVm = routePlanningViewModel ??
-        (RoutePlanningViewModel(
-          LocalRoutePlanningRepository(LocalRoutePlanningService()),
-        )..loadRoute());
-    final resolvedTrackingVm = deliveryTrackingViewModel ??
-        (DeliveryTrackingViewModel(
-          LocalDeliveryTrackingRepository(LocalDeliveryTrackingService()),
-        )..loadShipments());
-    final resolvedEmergencyVm = emergencyInfoViewModel ??
-        (EmergencyInfoViewModel(
-          const LocalEmergencyInfoRepository(LocalEmergencyInfoService()),
-        )..loadEmergencyInfo());
-    final resolvedReportsVm = reportsViewModel ??
-        (ReportsViewModel(
-          const LocalReportsRepository(LocalReportsService()),
-        )..loadReports());
-    final resolvedSyncVm = offlineSyncViewModel ??
-        (OfflineSyncViewModel(
-          LocalOfflineSyncRepository(
-            LocalOfflineSyncService(InMemoryCacheStore()),
-          ),
-        )..loadSyncState());
-    final resolvedSettingsVm =
-        settingsViewModel ?? SettingsViewModel(InMemoryCacheStore());
+    final resolvedOnboardingVm = widget.onboardingViewModel ?? _onboardingVm;
+    final resolvedAuthVm = widget.authViewModel ?? _authVm;
+    final resolvedProfileVm = widget.profileViewModel ?? _profileVm;
+    final resolvedReliefVm = widget.reliefRequestViewModel ?? _reliefVm;
+    final resolvedInventoryVm = widget.inventoryViewModel ?? _inventoryVm;
+    final resolvedVolunteerVm = widget.volunteerViewModel ?? _volunteerVm;
+    final resolvedMapVm = widget.reliefMapViewModel ?? _mapVm;
+    final resolvedLocationVm = widget.locationViewModel ?? _locationVm;
+    final resolvedRouteVm = widget.routePlanningViewModel ?? _routeVm;
+    final resolvedTrackingVm = widget.deliveryTrackingViewModel ?? _trackingVm;
+    final resolvedEmergencyVm = widget.emergencyInfoViewModel ?? _emergencyVm;
+    final resolvedReportsVm = widget.reportsViewModel ?? _reportsVm;
+    final resolvedSyncVm = widget.offlineSyncViewModel ?? _syncVm;
+    final resolvedSettingsVm = widget.settingsViewModel ?? _settingsVm;
 
     final routes = <String, WidgetBuilder>{
       AppRoutes.splash: (_) => SplashScreen(
-            displayDuration: splashDuration,
+            displayDuration: widget.splashDuration,
             nextRoute: AppRoutes.onboarding,
           ),
       AppRoutes.onboarding: (_) => OnboardingScreen(
@@ -217,7 +297,7 @@ class DroporaApp extends StatelessWidget {
           ),
       AppRoutes.profile: (_) => ProfileScreen(viewModel: resolvedProfileVm),
       AppRoutes.home: (_) => HomeScreen(
-            viewModel: homeViewModel,
+            viewModel: widget.homeViewModel,
             authViewModel: resolvedAuthVm,
             profileViewModel: resolvedProfileVm,
             reliefRequestViewModel: resolvedReliefVm,
@@ -261,7 +341,7 @@ class DroporaApp extends StatelessWidget {
               ),
             );
           },
-          initialRoute: initialRoute,
+          initialRoute: widget.initialRoute,
           onGenerateInitialRoutes: (routeName) {
             final builder = routes[routeName] ?? routes[AppRoutes.splash]!;
             return [

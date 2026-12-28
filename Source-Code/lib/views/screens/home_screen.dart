@@ -374,7 +374,7 @@ class HomeScreen extends StatelessWidget {
         if (volunteerViewModel != null) ...[
           ModuleTileCard(
             icon: Icons.groups_outlined,
-            title: 'Volunteer team',
+            title: l10n.volunteerTeam,
             subtitle:
                 '${volunteerViewModel!.availableCount} available • ${volunteerViewModel!.assignedCount} assigned',
             onTap: () => Navigator.of(context).pushNamed(AppRoutes.volunteers),
@@ -386,7 +386,7 @@ class HomeScreen extends StatelessWidget {
             icon: Icons.local_shipping_outlined,
             iconBackgroundColor: scheme.secondaryContainer,
             iconForegroundColor: scheme.onSecondaryContainer,
-            title: 'Delivery tracking',
+            title: l10n.deliveryTracking,
             subtitle:
                 '${deliveryTrackingViewModel!.activeCount} active • ${deliveryTrackingViewModel!.delayedCount} delayed',
             onTap: () =>
@@ -399,7 +399,7 @@ class HomeScreen extends StatelessWidget {
             icon: Icons.health_and_safety_outlined,
             iconBackgroundColor: AppColors.errorSoft,
             iconForegroundColor: AppColors.error,
-            title: 'Emergency & safety',
+            title: l10n.emergencyAndSafety,
             subtitle:
                 '${emergencyInfoViewModel!.contacts.length} hotlines • ${emergencyInfoViewModel!.guidelines.length} safety guides',
             badgeText: '24/7',
@@ -411,7 +411,7 @@ class HomeScreen extends StatelessWidget {
         if (reportsViewModel != null) ...[
           ModuleTileCard(
             icon: Icons.bar_chart_outlined,
-            title: 'Reports & analytics',
+            title: l10n.reportsAndAnalytics,
             subtitle:
                 '${reportsViewModel!.summary.onTimePercent}% on-time • ${reportsViewModel!.summary.totalUnitsDelivered} units delivered',
             onTap: () => Navigator.of(context).pushNamed(AppRoutes.reports),
@@ -429,7 +429,7 @@ class HomeScreen extends StatelessWidget {
             iconForegroundColor: offlineSyncViewModel!.isOnline
                 ? AppColors.success
                 : AppColors.warning,
-            title: 'Offline storage & sync',
+            title: l10n.offlineStorageSync,
             subtitle:
                 '${offlineSyncViewModel!.unsyncedCount} queued • ${offlineSyncViewModel!.isOnline ? 'Online' : 'Offline'}',
             onTap: () => Navigator.of(context).pushNamed(AppRoutes.offlineSync),

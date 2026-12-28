@@ -10,13 +10,39 @@ import 'package:dropora/views/widgets/status_badge.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ReportsScreen extends StatelessWidget {
+class ReportsScreen extends StatefulWidget {
   const ReportsScreen({
     super.key,
     required this.viewModel,
   });
 
   final ReportsViewModel viewModel;
+
+  @override
+  State<ReportsScreen> createState() => _ReportsScreenState();
+}
+
+class _ReportsScreenState extends State<ReportsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+
+  ReportsViewModel get viewModel => widget.viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.text = viewModel.searchQuery;
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _clearFilters() {
+    _searchController.clear();
+    viewModel.clearFilters();
+  }
 
   BadgeTone _statusTone(DeliveryHistoryStatus status) {
     return switch (status) {
@@ -227,6 +253,7 @@ class ReportsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     TextField(
+                      controller: _searchController,
                       onChanged: viewModel.setSearchQuery,
                       decoration: const InputDecoration(
                         hintText: 'Search by code, destination, or driver...',
@@ -261,7 +288,7 @@ class ReportsScreen extends StatelessWidget {
                         description:
                             'Try clearing your search or status filter.',
                         actionLabel: 'Clear filters',
-                        onActionPressed: viewModel.clearFilters,
+                        onActionPressed: _clearFilters,
                       )
                     else
                       ...filtered.map(
