@@ -8,6 +8,7 @@ import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/inventory_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_request_viewmodel.dart';
+import 'package:dropora/viewmodels/volunteer_viewmodel.dart';
 import 'package:dropora/views/screens/inventory_screen.dart';
 import 'package:dropora/views/screens/profile_screen.dart';
 import 'package:dropora/views/screens/relief_requests_screen.dart';
@@ -30,6 +31,7 @@ class HomeScreen extends StatelessWidget {
     this.profileViewModel,
     this.reliefRequestViewModel,
     this.inventoryViewModel,
+    this.volunteerViewModel,
   });
 
   final HomeViewModel viewModel;
@@ -37,6 +39,7 @@ class HomeScreen extends StatelessWidget {
   final ProfileViewModel? profileViewModel;
   final ReliefRequestViewModel? reliefRequestViewModel;
   final InventoryViewModel? inventoryViewModel;
+  final VolunteerViewModel? volunteerViewModel;
 
   BadgeTone _roleTone(UserRole role) {
     return switch (role) {
@@ -145,6 +148,14 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
             actions: [
+              if (volunteerViewModel != null)
+                IconButton(
+                  tooltip: 'Volunteers',
+                  icon: const Icon(Icons.groups_outlined),
+                  onPressed: () {
+                    Navigator.of(context).pushNamed(AppRoutes.volunteers);
+                  },
+                ),
               Padding(
                 padding: EdgeInsets.only(
                   right: authViewModel != null ? AppSpacing.xs : AppSpacing.lg,
@@ -310,6 +321,30 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.xl),
+        if (volunteerViewModel != null) ...[
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: scheme.primaryContainer,
+                foregroundColor: scheme.onPrimaryContainer,
+                child: const Icon(Icons.groups_outlined),
+              ),
+              title: Text(
+                'Volunteer team',
+                style: theme.textTheme.titleMedium,
+              ),
+              subtitle: Text(
+                '${volunteerViewModel!.availableCount} available • ${volunteerViewModel!.assignedCount} assigned',
+                style: theme.textTheme.bodyMedium,
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.of(context).pushNamed(AppRoutes.volunteers);
+              },
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         SectionHeader(
           title: 'Workspace items',
           subtitle: canCreate
