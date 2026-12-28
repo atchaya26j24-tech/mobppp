@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [24b8f3c] - 2026-12-28 14:55:38 IST
+
+- **Progression**: `21ab591` --> `26b44fd` --> `24b8f3c`
+- **Old Commit Hash**: `21ab591`
+- **New Commit Hash**: `24b8f3c`
+- **Timestamp (IST)**: `2026-12-28 14:55:38 IST`
+- **Commit Message**: `prompt-17: PDF export, download and sharing`
+
+### Progression Summary
+Added `pdf` (^3.14.0) and `printing` (^6.0.0) to Source-Code/pubspec.yaml and implemented RouteSheetPdfGenerator (`lib/core/utils/route_sheet_pdf_generator.dart`) to render A4 delivery manifests with metadata header, stops table, pagination footer, and signature line.
+Added PdfExportService and PrintingPdfExportService (`lib/data/services/pdf_export_service.dart`) for cross-platform PDF print/download (`Printing.layoutPdf`) and sharing (`Printing.sharePdf`).
+Updated RouteSheetScreen with Download PDF and Share PDF buttons (plus AppBar share icon), busy loading states, error handling, and `clearSnackBars()` for immediate status feedback.
+Verified with flutter analyze (No issues found!) and flutter test (46/46 tests passed across full suite + updated route_sheet_screen_test.dart).
+
+### Keylogger Report
+The newest file in setup/keylogger/Windows/logs/, 2026-12-28__14-28-43.log (1 byte), remains empty since 2:28:43 PM.
+The latest active log, 2026-12-28__13-01-44.log (273 bytes), was last modified at 1:08:13 PM and reflects earlier prompt-13 and prompt-14 requests.
+No new keylogger entries were recorded or flushed for the prompt-17 request submitted in chat.
+All PDF generator utilities, export services, UI updates, and tests were written by the assistant; keylogger logs and executables remain unstaged and excluded from Git.
+
+---
+
 ## [21ab591] - 2026-12-28 14:51:02 IST
 
 - **Progression**: `d345c41` --> `0927ae5` --> `21ab591`
