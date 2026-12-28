@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [20c0681] - 2026-12-28 11:24:36 IST
+
+- **Progression**: `f2833c4` --> `330b1d4` --> `20c0681`
+- **Old Commit Hash**: `f2833c4`
+- **New Commit Hash**: `20c0681`
+- **Timestamp (IST)**: `2026-12-28 11:24:36 IST`
+- **Commit Message**: `prompt-8: Home dashboard implementation`
+
+### Progression Summary
+Extended DropItem with category and ItemPriority (low, medium, high) and upgraded HomeViewModel with live dashboard metrics (total, active, completed, completionRate), search/status filtering, clearCompleted(), and monotonic unique item IDs.
+Added reusable MetricStatCard and AddItemSheet modal bottom sheet widgets, and upgraded DropItemCard with category and priority status badges.
+Rebuilt HomeScreen's Home tab as a full dashboard featuring a personalized greeting & progress hero card, KPI summary row, live search input, All/Active/Done filter chips, admin Clear done action, and empty/filtered-empty states.
+Verified with flutter analyze (No issues found!) and flutter test (19/19 tests passed, including new dashboard unit and widget tests).
+
+### Keylogger Report
+The newest file in setup/keylogger/Windows/logs/, 2026-12-28__11-00-03.log (154 bytes), remains unchanged since 11:04:46 AM and contains only earlier prompt-5/prompt-6 text.
+No new keylogger entries were recorded or flushed for the prompt-8 request submitted in chat.
+All dashboard widgets, ViewModel logic, and tests were written by the assistant.
+Keylogger logs and executables remain unstaged and excluded from Git.
+
+---
+
 ## [f2833c4] - 2026-12-28 11:17:51 IST
 
 - **Progression**: `44bbaec` --> `13c1796` --> `f2833c4`
