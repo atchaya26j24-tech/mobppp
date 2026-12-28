@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [44bbaec] - 2026-12-28 11:12:04 IST
+
+- **Progression**: `1cad895` --> `b7ba256` --> `44bbaec`
+- **Old Commit Hash**: `1cad895`
+- **New Commit Hash**: `44bbaec`
+- **Timestamp (IST)**: `2026-12-28 11:12:04 IST`
+- **Commit Message**: `prompt-6: Firebase Authentication integration`
+
+### Progression Summary
+Added `firebase_core` (^5.3.0) and `firebase_auth` (^7.2.0) to Source-Code/pubspec.yaml and implemented FirebaseAuthService (sign in, sign up with displayName, password reset, sign out, authStateChanges, user mapping, and error-code mapping).
+Added bootstrapAuthService() in lib/core/config/firebase_bootstrap.dart to initialize Firebase when configured and fall back safely to LocalAuthService when unconfigured, surfacing the active mode badge on LoginScreen.
+Declared the Google Services Gradle plugin conditionally in Android Gradle (applied only if google-services.json exists), ignored Firebase config files in .gitignore, and added Source-Code/FIREBASE_SETUP.md.
+Verified with flutter analyze (No issues found!) and flutter test (14/14 tests passed, including new FirebaseAuthService error-mapping and bootstrap fallback tests).
+
+### Keylogger Report
+The newest log, setup/keylogger/Windows/logs/2026-12-28__11-00-03.log (154 bytes), matches the prompt-6 request for Firebase Authentication integration following prompt-5.
+All Firebase service, bootstrap, Gradle, documentation, and test files were written by the assistant after that prompt; no Firebase secrets or API keys were added.
+Because no new log lines were flushed after 11:04:46 AM, the push request itself is not yet reflected in the newest file.
+Keylogger logs and binaries remain unstaged and excluded from Git.
+
+---
+
 ## [1cad895] - 2026-12-28 11:08:55 IST
 
 - **Progression**: `53d3606` --> `6270839` --> `1cad895`
