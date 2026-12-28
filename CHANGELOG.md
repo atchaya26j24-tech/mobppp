@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e741b9b] - 2026-12-28 21:37:17 IST
+
+- **Progression**: `a704c8d` --> `7235b76` --> `e741b9b`
+- **Old Commit Hash**: `a704c8d`
+- **New Commit Hash**: `e741b9b`
+- **Timestamp (IST)**: `2026-12-28 21:37:17 IST`
+- **Commit Message**: `prompt-23: security improvements and complete UI polishing`
+
+### Progression Summary
+Added InputSanitizer (`lib/core/security/input_sanitizer.dart`) for control-character stripping, max-length clamping, strict email validation, password strength checks, CWE-1236 CSV formula neutralization, PII masking, and constant-time equality, wiring CSV sanitization into AnalyticsSummary and DeliveryRouteSheet.
+Promoted `crypto` to a direct dependency and hardened LocalAuthService with per-account random-salted SHA-256 password hashes, constant-time comparison, and 5-attempt brute-force lockout (cleared on password reset); disabled cloud backup and cleartext HTTP in AndroidManifest.xml.
+Polished HomeScreen by consolidating the 6 quick-access cards into reusable semantic ModuleTileCard widgets under a Quick access header, and added a Security & privacy protections card on ProfileScreen.
+Verified with flutter analyze (No issues found!) and flutter test (66/66 tests passed, including new InputSanitizer and lockout tests plus updated offline_sync_screen_test.dart).
+
+### Keylogger Report
+The newest file in setup/keylogger/Windows/logs/, 2026-12-28__21-11-11.log, remains 0 bytes with no flushed activity.
+The latest non-empty log, 2026-12-28__15-01-11.log (2,039 bytes), was last modified at 3:53:08 PM and reflects earlier prompt-20 and prompt-21 requests.
+No new keylogger entries were recorded for the prompt-23 request submitted in chat.
+All security utilities, auth hardening, UI polish widgets, and tests were written by the assistant; keylogger logs and executables remain unstaged and excluded from Git.
+
+---
+
 ## [a704c8d] - 2026-12-28 21:30:42 IST
 
 - **Progression**: `c2324de` --> `afda6bd` --> `a704c8d`
