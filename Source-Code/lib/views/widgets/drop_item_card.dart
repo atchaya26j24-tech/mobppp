@@ -15,6 +15,14 @@ class DropItemCard extends StatelessWidget {
   final VoidCallback onToggle;
   final VoidCallback? onDelete;
 
+  BadgeTone _priorityTone(ItemPriority priority) {
+    return switch (priority) {
+      ItemPriority.high => BadgeTone.error,
+      ItemPriority.medium => BadgeTone.warning,
+      ItemPriority.low => BadgeTone.neutral,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -86,6 +94,21 @@ class DropItemCard extends StatelessWidget {
                         style: theme.textTheme.bodyMedium,
                       ),
                     ],
+                    const SizedBox(height: AppSpacing.sm),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        StatusBadge(
+                          label: item.category,
+                          tone: BadgeTone.neutral,
+                        ),
+                        StatusBadge(
+                          label: '${item.priority.label} priority',
+                          tone: _priorityTone(item.priority),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),

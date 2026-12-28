@@ -1,16 +1,18 @@
 import 'package:dropora/core/constants/app_constants.dart';
 import 'package:dropora/core/routes/app_routes.dart';
+import 'package:dropora/core/theme/app_colors.dart';
 import 'package:dropora/core/theme/app_spacing.dart';
-import 'package:dropora/data/models/drop_item.dart';
 import 'package:dropora/data/models/user_role.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
 import 'package:dropora/views/screens/profile_screen.dart';
+import 'package:dropora/views/widgets/add_item_sheet.dart';
 import 'package:dropora/views/widgets/app_text_field.dart';
 import 'package:dropora/views/widgets/drop_item_card.dart';
 import 'package:dropora/views/widgets/dropora_logo.dart';
 import 'package:dropora/views/widgets/empty_state_view.dart';
+import 'package:dropora/views/widgets/metric_stat_card.dart';
 import 'package:dropora/views/widgets/primary_button.dart';
 import 'package:dropora/views/widgets/section_header.dart';
 import 'package:dropora/views/widgets/status_badge.dart';
@@ -36,6 +38,23 @@ class HomeScreen extends StatelessWidget {
     };
   }
 
+  Future<void> _openAddItemSheet(BuildContext context) async {
+    final result = await AddItemSheet.show(context);
+    if (result == null) return;
+    await viewModel.addItem(
+      title: result.title,
+      description: result.description,
+      category: result.category,
+      priority: result.priority,
+    );
+  }
+
+  String _greetingName() {
+    final name = authViewModel?.currentUser?.fullName.trim();
+    if (name == null || name.isEmpty) return 'Guest';
+    return name.split(RegExp(r'\s+')).first;
+  }
+
   @override
   Widget build(BuildContext context) {
     final listenable = authViewModel != null
@@ -45,7 +64,6 @@ class HomeScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: listenable,
       builder: (context, _) {
-        final items = viewModel.items;
         final role = authViewModel?.currentRole ?? UserRole.member;
         final canCreate = role.canCreateItems;
         final canDelete = role.canDeleteItems;
@@ -99,7 +117,7 @@ class HomeScreen extends StatelessWidget {
           body: viewModel.isLoading
               ? const Center(child: CircularProgressIndicator())
               : switch (viewModel.selectedTabIndex) {
-                  0 => _buildHomeTab(items, canCreate, canDelete),
+                  0 => _buildDashboardTab(context, role, canCreate, canDelete),
                   1 => _buildWorkspaceTab(context),
                   _ => profileViewModel != null
                       ? ProfileScreen(
@@ -112,7 +130,7 @@ class HomeScreen extends StatelessWidget {
                 },
           floatingActionButton: viewModel.selectedTabIndex == 0 && canCreate
               ? FloatingActionButton(
-                  onPressed: () => _addSampleItem(items.length + 1),
+                  onPressed: () => _openAddItemSheet(context),
                   tooltip: 'Add item',
                   child: const Icon(Icons.add),
                 )
@@ -122,8 +140,8 @@ class HomeScreen extends StatelessWidget {
             onDestinationSelected: viewModel.selectTab,
             destinations: [
               const NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
+                icon: Icon(Icons.dashboard_outlined),
+                selectedIcon: Icon(Icons.dashboard),
                 label: 'Home',
               ),
               const NavigationDestination(
@@ -144,45 +162,178 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  void _addSampleItem(int nextNumber) {
-    viewModel.addItem(
-      title: 'Item $nextNumber',
-      description: 'Created via HomeViewModel',
-    );
-  }
+  Widget _buildDashboardTab(
+    BuildContext context,
+    UserRole role,
+    bool canCreate,
+    bool canDelete,
+  ) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final filtered = viewModel.filteredItems;
+    final percent = (viewModel.completionRate * 100).round();
 
-  Widget _buildHomeTab(List<DropItem> items, bool canCreate, bool canDelete) {
-    if (items.isEmpty) {
-      return EmptyStateView(
-        icon: Icons.layers_outlined,
-        title: 'Ready to build',
-        description: canCreate
-            ? 'Dropora MVVM architecture ready.\nTap + to add an item.'
-            : 'Read-only Guest mode.\nSwitch role in Profile to add items.',
-        actionLabel: canCreate ? 'Add sample item' : null,
-        onActionPressed: canCreate ? () => _addSampleItem(1) : null,
-      );
-    }
-
-    return ListView.separated(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      itemCount: items.length + 1,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          final doneCount = items.where((item) => item.isCompleted).length;
-          return SectionHeader(
-            title: 'Workspace items',
-            subtitle: '$doneCount of ${items.length} completed',
-          );
-        }
-        final item = items[index - 1];
-        return DropItemCard(
-          item: item,
-          onToggle: () => viewModel.toggleItem(item.id),
-          onDelete: canDelete ? () => viewModel.deleteItem(item.id) : null,
-        );
-      },
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        96,
+      ),
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Welcome, ${_greetingName()}',
+                            style: theme.textTheme.headlineMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            role.description,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ],
+                      ),
+                    ),
+                    StatusBadge(
+                      label: '$percent%',
+                      tone: percent == 100 && viewModel.totalCount > 0
+                          ? BadgeTone.success
+                          : BadgeTone.info,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Workspace progress',
+                      style: theme.textTheme.labelLarge,
+                    ),
+                    Text(
+                      '${viewModel.completedCount} of ${viewModel.totalCount} done',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  child: LinearProgressIndicator(
+                    minHeight: 8,
+                    value: viewModel.completionRate,
+                    backgroundColor: scheme.surfaceContainer,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Row(
+          children: [
+            Expanded(
+              child: MetricStatCard(
+                label: 'Total',
+                value: '${viewModel.totalCount}',
+                icon: Icons.layers_outlined,
+                accentColor: scheme.primary,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: MetricStatCard(
+                label: 'Active',
+                value: '${viewModel.activeCount}',
+                icon: Icons.timelapse_outlined,
+                accentColor: AppColors.warning,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: MetricStatCard(
+                label: 'Done',
+                value: '${viewModel.completedCount}',
+                icon: Icons.check_circle_outline,
+                accentColor: AppColors.success,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        SectionHeader(
+          title: 'Workspace items',
+          subtitle: canCreate
+              ? 'Search, filter, and track your drops'
+              : 'Read-only Guest preview',
+          actionLabel:
+              canDelete && viewModel.completedCount > 0 ? 'Clear done' : null,
+          onActionPressed: canDelete && viewModel.completedCount > 0
+              ? () => viewModel.clearCompleted()
+              : null,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        TextField(
+          onChanged: viewModel.setSearchQuery,
+          decoration: const InputDecoration(
+            hintText: 'Search by title, note, or category...',
+            prefixIcon: Icon(Icons.search),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Wrap(
+          spacing: AppSpacing.sm,
+          children: ItemFilter.values.map((filter) {
+            return ChoiceChip(
+              label: Text(filter.label),
+              selected: viewModel.activeFilter == filter,
+              onSelected: (_) => viewModel.setFilter(filter),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        if (viewModel.totalCount == 0)
+          EmptyStateView(
+            icon: Icons.layers_outlined,
+            title: 'Ready to build',
+            description: canCreate
+                ? 'Dropora MVVM architecture ready.\nTap + to add an item.'
+                : 'Read-only Guest mode.\nSwitch role in Profile to add items.',
+            actionLabel: canCreate ? 'Add item' : null,
+            onActionPressed:
+                canCreate ? () => _openAddItemSheet(context) : null,
+          )
+        else if (filtered.isEmpty)
+          EmptyStateView(
+            icon: Icons.filter_list_off_outlined,
+            title: 'No matching items',
+            description: 'Try adjusting your search or status filter.',
+            actionLabel: 'Clear filters',
+            onActionPressed: viewModel.clearFilters,
+          )
+        else
+          ...filtered.map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: DropItemCard(
+                item: item,
+                onToggle: () => viewModel.toggleItem(item.id),
+                onDelete: canDelete ? () => viewModel.deleteItem(item.id) : null,
+              ),
+            ),
+          ),
+      ],
     );
   }
 

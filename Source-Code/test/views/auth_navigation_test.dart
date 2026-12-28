@@ -62,7 +62,7 @@ void main() {
     await tester.tap(find.widgetWithText(ElevatedButton, 'Create account'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ready to build'), findsOneWidget);
+    expect(find.text('Welcome, Jordan'), findsOneWidget);
     expect(authVm.isAuthenticated, isTrue);
 
     await tester.tap(find.byTooltip('Sign out'));
@@ -87,6 +87,6 @@ void main() {
     await tester.tap(find.text('Continue as guest'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ready to build'), findsOneWidget);
+    expect(find.text('Welcome, Guest'), findsOneWidget);
   });
 }

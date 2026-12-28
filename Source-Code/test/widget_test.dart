@@ -35,9 +35,13 @@ void main() {
     );
 
     expect(find.text('Dropora'), findsOneWidget);
-    expect(find.textContaining('MVVM architecture ready'), findsOneWidget);
+    expect(find.text('Welcome, Test'), findsOneWidget);
 
     await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).last, 'Item 1');
+    await tester.tap(find.text('Create item'));
     await tester.pumpAndSettle();
 
     expect(find.text('Item 1'), findsOneWidget);

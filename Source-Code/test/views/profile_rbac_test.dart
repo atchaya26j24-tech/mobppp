@@ -41,9 +41,20 @@ void main() {
       ),
     );
 
-    // Member can create items, cannot delete items.
+    // Member can create items via AddItemSheet, cannot delete items.
     expect(find.byType(FloatingActionButton), findsOneWidget);
     await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    final sheetFields = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(sheetFields.first, 'Item 1');
+    await tester.tap(find.text('Create item'));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(ListView), const Offset(0, -360));
     await tester.pumpAndSettle();
     expect(find.text('Item 1'), findsOneWidget);
     expect(find.byTooltip('Delete item'), findsNothing);
@@ -61,6 +72,8 @@ void main() {
     // Back on Home tab: Admin sees Delete button and can delete Item 1.
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -360));
+    await tester.pumpAndSettle();
     expect(find.byTooltip('Delete item'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Delete item'));
@@ -71,6 +84,6 @@ void main() {
     profileVm.switchRole(UserRole.guest);
     await tester.pumpAndSettle();
     expect(find.byType(FloatingActionButton), findsNothing);
-    expect(find.textContaining('Read-only Guest mode'), findsOneWidget);
+    expect(find.text('Read-only Guest preview'), findsOneWidget);
   });
 }
