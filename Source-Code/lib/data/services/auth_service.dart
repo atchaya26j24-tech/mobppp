@@ -1,4 +1,5 @@
 import 'package:dropora/data/models/auth_user.dart';
+import 'package:dropora/data/models/user_role.dart';
 
 class AuthException implements Exception {
   const AuthException(this.message);
@@ -22,6 +23,14 @@ abstract interface class AuthService {
     required String fullName,
     required String email,
     required String password,
+    UserRole role = UserRole.member,
+  });
+
+  Future<AuthUser> updateProfile({
+    required String fullName,
+    String? bio,
+    String? phone,
+    UserRole? role,
   });
 
   Future<void> sendPasswordReset({required String email});
@@ -56,6 +65,7 @@ class LocalAuthService implements AuthService {
     required String fullName,
     required String email,
     required String password,
+    UserRole role = UserRole.member,
   }) async {
     final key = email.trim().toLowerCase();
     if (_accounts.containsKey(key)) {
@@ -65,10 +75,37 @@ class LocalAuthService implements AuthService {
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       fullName: fullName.trim(),
       email: key,
+      role: role,
     );
     _accounts[key] = (user: user, password: password);
     _currentUser = user;
     return user;
+  }
+
+  @override
+  Future<AuthUser> updateProfile({
+    required String fullName,
+    String? bio,
+    String? phone,
+    UserRole? role,
+  }) async {
+    final active = _currentUser;
+    if (active == null) {
+      throw const AuthException('Sign in required to update your profile.');
+    }
+    final updated = active.copyWith(
+      fullName: fullName.trim(),
+      bio: bio?.trim() ?? active.bio,
+      phone: phone?.trim() ?? active.phone,
+      role: role ?? active.role,
+    );
+    _currentUser = updated;
+    final key = updated.email.toLowerCase();
+    final existing = _accounts[key];
+    if (existing != null) {
+      _accounts[key] = (user: updated, password: existing.password);
+    }
+    return updated;
   }
 
   @override

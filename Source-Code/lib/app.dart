@@ -6,11 +6,13 @@ import 'package:dropora/data/services/auth_service.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/onboarding_viewmodel.dart';
+import 'package:dropora/viewmodels/profile_viewmodel.dart';
 import 'package:dropora/views/screens/auth/forgot_password_screen.dart';
 import 'package:dropora/views/screens/auth/login_screen.dart';
 import 'package:dropora/views/screens/auth/register_screen.dart';
 import 'package:dropora/views/screens/home_screen.dart';
 import 'package:dropora/views/screens/onboarding_screen.dart';
+import 'package:dropora/views/screens/profile_screen.dart';
 import 'package:dropora/views/screens/splash_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,22 +21,32 @@ class DroporaApp extends StatelessWidget {
     super.key,
     required this.homeViewModel,
     this.onboardingViewModel,
+    this.authRepository,
     this.authViewModel,
+    this.profileViewModel,
     this.initialRoute = AppRoutes.splash,
     this.splashDuration = const Duration(milliseconds: 1800),
   });
 
   final HomeViewModel homeViewModel;
   final OnboardingViewModel? onboardingViewModel;
+  final AuthRepository? authRepository;
   final AuthViewModel? authViewModel;
+  final ProfileViewModel? profileViewModel;
   final String initialRoute;
   final Duration splashDuration;
 
   @override
   Widget build(BuildContext context) {
     final resolvedOnboardingVm = onboardingViewModel ?? OnboardingViewModel();
-    final resolvedAuthVm =
-        authViewModel ?? AuthViewModel(LocalAuthRepository(LocalAuthService()));
+    final resolvedAuthRepo =
+        authRepository ?? LocalAuthRepository(LocalAuthService());
+    final resolvedAuthVm = authViewModel ?? AuthViewModel(resolvedAuthRepo);
+    final resolvedProfileVm = profileViewModel ??
+        ProfileViewModel(
+          authRepository: resolvedAuthRepo,
+          authViewModel: resolvedAuthVm,
+        );
 
     final routes = <String, WidgetBuilder>{
       AppRoutes.splash: (_) => SplashScreen(
@@ -49,9 +61,11 @@ class DroporaApp extends StatelessWidget {
       AppRoutes.forgotPassword: (_) => ForgotPasswordScreen(
             viewModel: resolvedAuthVm,
           ),
+      AppRoutes.profile: (_) => ProfileScreen(viewModel: resolvedProfileVm),
       AppRoutes.home: (_) => HomeScreen(
             viewModel: homeViewModel,
             authViewModel: resolvedAuthVm,
+            profileViewModel: resolvedProfileVm,
           ),
     };
 

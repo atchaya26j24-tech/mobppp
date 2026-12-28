@@ -1,4 +1,5 @@
 import 'package:dropora/data/models/auth_user.dart';
+import 'package:dropora/data/models/user_role.dart';
 import 'package:dropora/data/repositories/auth_repository.dart';
 import 'package:dropora/data/services/auth_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,15 +14,34 @@ class AuthViewModel extends ChangeNotifier {
   final String authModeLabel;
 
   AuthUser? _currentUser;
+  UserRole? _roleOverride;
   bool _isLoading = false;
   String? _errorMessage;
   String? _infoMessage;
 
   AuthUser? get currentUser => _currentUser;
   bool get isAuthenticated => _currentUser != null;
+  UserRole get currentRole =>
+      _roleOverride ?? _currentUser?.role ?? UserRole.guest;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   String? get infoMessage => _infoMessage;
+
+  void applyUpdatedUser(AuthUser user) {
+    _currentUser = user;
+    _roleOverride = null;
+    notifyListeners();
+  }
+
+  void setRolePreview(UserRole role) {
+    if (_currentUser != null) {
+      _currentUser = _currentUser!.copyWith(role: role);
+      _roleOverride = null;
+    } else {
+      _roleOverride = role;
+    }
+    notifyListeners();
+  }
 
   static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -137,6 +157,7 @@ class AuthViewModel extends ChangeNotifier {
     try {
       await _repository.signOut();
       _currentUser = null;
+      _roleOverride = null;
     } finally {
       _setLoading(false);
     }

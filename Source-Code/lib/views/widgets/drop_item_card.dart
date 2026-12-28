@@ -8,10 +8,12 @@ class DropItemCard extends StatelessWidget {
     super.key,
     required this.item,
     required this.onToggle,
+    this.onDelete,
   });
 
   final DropItem item;
   final VoidCallback onToggle;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +64,19 @@ class DropItemCard extends StatelessWidget {
                               ? BadgeTone.success
                               : BadgeTone.info,
                         ),
+                        if (onDelete != null) ...[
+                          const SizedBox(width: AppSpacing.xs),
+                          IconButton(
+                            tooltip: 'Delete item',
+                            visualDensity: VisualDensity.compact,
+                            icon: Icon(
+                              Icons.delete_outline,
+                              size: 20,
+                              color: scheme.error,
+                            ),
+                            onPressed: onDelete,
+                          ),
+                        ],
                       ],
                     ),
                     if (item.description.isNotEmpty) ...[

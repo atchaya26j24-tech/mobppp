@@ -1,4 +1,5 @@
 import 'package:dropora/data/models/auth_user.dart';
+import 'package:dropora/data/models/user_role.dart';
 import 'package:dropora/data/services/auth_service.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 
@@ -47,6 +48,7 @@ class FirebaseAuthService implements AuthService {
     required String fullName,
     required String email,
     required String password,
+    UserRole role = UserRole.member,
   }) async {
     try {
       final credential = await _firebaseAuth.createUserWithEmailAndPassword(
@@ -65,7 +67,42 @@ class FirebaseAuthService implements AuthService {
         await user.reload();
       }
       final refreshed = _firebaseAuth.currentUser ?? user;
-      return mapFirebaseUser(refreshed, fallbackName: trimmedName);
+      return mapFirebaseUser(
+        refreshed,
+        fallbackName: trimmedName,
+        role: role,
+      );
+    } on fb.FirebaseAuthException catch (error) {
+      throw AuthException(mapErrorCode(error.code, fallback: error.message));
+    }
+  }
+
+  @override
+  Future<AuthUser> updateProfile({
+    required String fullName,
+    String? bio,
+    String? phone,
+    UserRole? role,
+  }) async {
+    final user = _firebaseAuth.currentUser;
+    if (user == null) {
+      throw const AuthException('Sign in required to update your profile.');
+    }
+    try {
+      final trimmedName = fullName.trim();
+      if (trimmedName.isNotEmpty) {
+        await user.updateDisplayName(trimmedName);
+        await user.reload();
+      }
+      final refreshed = _firebaseAuth.currentUser ?? user;
+      return mapFirebaseUser(
+        refreshed,
+        fallbackName: trimmedName,
+        role: role ?? UserRole.member,
+      ).copyWith(
+        bio: bio?.trim() ?? '',
+        phone: phone?.trim() ?? '',
+      );
     } on fb.FirebaseAuthException catch (error) {
       throw AuthException(mapErrorCode(error.code, fallback: error.message));
     }
@@ -86,7 +123,11 @@ class FirebaseAuthService implements AuthService {
   }
 
   /// Maps a Firebase [fb.User] into the app's domain [AuthUser] model.
-  static AuthUser mapFirebaseUser(fb.User user, {String? fallbackName}) {
+  static AuthUser mapFirebaseUser(
+    fb.User user, {
+    String? fallbackName,
+    UserRole role = UserRole.member,
+  }) {
     final email = user.email ?? '';
     final displayName = user.displayName?.trim();
     final resolvedName = (displayName != null && displayName.isNotEmpty)
@@ -98,6 +139,7 @@ class FirebaseAuthService implements AuthService {
       id: user.uid,
       fullName: resolvedName,
       email: email,
+      role: role,
     );
   }
 

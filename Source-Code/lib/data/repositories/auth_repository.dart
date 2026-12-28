@@ -1,4 +1,5 @@
 import 'package:dropora/data/models/auth_user.dart';
+import 'package:dropora/data/models/user_role.dart';
 import 'package:dropora/data/services/auth_service.dart';
 
 abstract interface class AuthRepository {
@@ -13,6 +14,14 @@ abstract interface class AuthRepository {
     required String fullName,
     required String email,
     required String password,
+    UserRole role = UserRole.member,
+  });
+
+  Future<AuthUser> updateProfile({
+    required String fullName,
+    String? bio,
+    String? phone,
+    UserRole? role,
   });
 
   Future<void> sendPasswordReset({required String email});
@@ -41,11 +50,28 @@ class LocalAuthRepository implements AuthRepository {
     required String fullName,
     required String email,
     required String password,
+    UserRole role = UserRole.member,
   }) {
     return _authService.signUp(
       fullName: fullName,
       email: email,
       password: password,
+      role: role,
+    );
+  }
+
+  @override
+  Future<AuthUser> updateProfile({
+    required String fullName,
+    String? bio,
+    String? phone,
+    UserRole? role,
+  }) {
+    return _authService.updateProfile(
+      fullName: fullName,
+      bio: bio,
+      phone: phone,
+      role: role,
     );
   }
 

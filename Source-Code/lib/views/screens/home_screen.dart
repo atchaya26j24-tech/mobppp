@@ -2,8 +2,11 @@ import 'package:dropora/core/constants/app_constants.dart';
 import 'package:dropora/core/routes/app_routes.dart';
 import 'package:dropora/core/theme/app_spacing.dart';
 import 'package:dropora/data/models/drop_item.dart';
+import 'package:dropora/data/models/user_role.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
+import 'package:dropora/viewmodels/profile_viewmodel.dart';
+import 'package:dropora/views/screens/profile_screen.dart';
 import 'package:dropora/views/widgets/app_text_field.dart';
 import 'package:dropora/views/widgets/drop_item_card.dart';
 import 'package:dropora/views/widgets/dropora_logo.dart';
@@ -18,17 +21,35 @@ class HomeScreen extends StatelessWidget {
     super.key,
     required this.viewModel,
     this.authViewModel,
+    this.profileViewModel,
   });
 
   final HomeViewModel viewModel;
   final AuthViewModel? authViewModel;
+  final ProfileViewModel? profileViewModel;
+
+  BadgeTone _roleTone(UserRole role) {
+    return switch (role) {
+      UserRole.admin => BadgeTone.warning,
+      UserRole.member => BadgeTone.success,
+      UserRole.guest => BadgeTone.neutral,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
+    final listenable = authViewModel != null
+        ? Listenable.merge([viewModel, authViewModel!])
+        : viewModel;
+
     return ListenableBuilder(
-      listenable: viewModel,
+      listenable: listenable,
       builder: (context, _) {
         final items = viewModel.items;
+        final role = authViewModel?.currentRole ?? UserRole.member;
+        final canCreate = role.canCreateItems;
+        final canDelete = role.canDeleteItems;
+
         return Scaffold(
           appBar: AppBar(
             title: const Row(
@@ -44,8 +65,13 @@ class HomeScreen extends StatelessWidget {
                 padding: EdgeInsets.only(
                   right: authViewModel != null ? AppSpacing.xs : AppSpacing.lg,
                 ),
-                child: const Center(
-                  child: StatusBadge(label: 'M3 Theme', tone: BadgeTone.info),
+                child: Center(
+                  child: StatusBadge(
+                    label: authViewModel != null ? role.label : 'M3 Theme',
+                    tone: authViewModel != null
+                        ? _roleTone(role)
+                        : BadgeTone.info,
+                  ),
                 ),
               ),
               if (authViewModel != null)
@@ -72,10 +98,19 @@ class HomeScreen extends StatelessWidget {
           ),
           body: viewModel.isLoading
               ? const Center(child: CircularProgressIndicator())
-              : viewModel.selectedTabIndex == 0
-                  ? _buildHomeTab(items)
-                  : _buildWorkspaceTab(context),
-          floatingActionButton: viewModel.selectedTabIndex == 0
+              : switch (viewModel.selectedTabIndex) {
+                  0 => _buildHomeTab(items, canCreate, canDelete),
+                  1 => _buildWorkspaceTab(context),
+                  _ => profileViewModel != null
+                      ? ProfileScreen(
+                          viewModel: profileViewModel!,
+                          showAppBar: false,
+                        )
+                      : const Center(
+                          child: Text('Profile view unavailable.'),
+                        ),
+                },
+          floatingActionButton: viewModel.selectedTabIndex == 0 && canCreate
               ? FloatingActionButton(
                   onPressed: () => _addSampleItem(items.length + 1),
                   tooltip: 'Add item',
@@ -85,17 +120,23 @@ class HomeScreen extends StatelessWidget {
           bottomNavigationBar: NavigationBar(
             selectedIndex: viewModel.selectedTabIndex,
             onDestinationSelected: viewModel.selectTab,
-            destinations: const [
-              NavigationDestination(
+            destinations: [
+              const NavigationDestination(
                 icon: Icon(Icons.home_outlined),
                 selectedIcon: Icon(Icons.home),
                 label: 'Home',
               ),
-              NavigationDestination(
+              const NavigationDestination(
                 icon: Icon(Icons.palette_outlined),
                 selectedIcon: Icon(Icons.palette),
                 label: 'UI Kit',
               ),
+              if (profileViewModel != null)
+                const NavigationDestination(
+                  icon: Icon(Icons.person_outline),
+                  selectedIcon: Icon(Icons.person),
+                  label: 'Profile',
+                ),
             ],
           ),
         );
@@ -110,14 +151,16 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHomeTab(List<DropItem> items) {
+  Widget _buildHomeTab(List<DropItem> items, bool canCreate, bool canDelete) {
     if (items.isEmpty) {
       return EmptyStateView(
         icon: Icons.layers_outlined,
         title: 'Ready to build',
-        description: 'Dropora MVVM architecture ready.\nTap + to add an item.',
-        actionLabel: 'Add sample item',
-        onActionPressed: () => _addSampleItem(1),
+        description: canCreate
+            ? 'Dropora MVVM architecture ready.\nTap + to add an item.'
+            : 'Read-only Guest mode.\nSwitch role in Profile to add items.',
+        actionLabel: canCreate ? 'Add sample item' : null,
+        onActionPressed: canCreate ? () => _addSampleItem(1) : null,
       );
     }
 
@@ -137,6 +180,7 @@ class HomeScreen extends StatelessWidget {
         return DropItemCard(
           item: item,
           onToggle: () => viewModel.toggleItem(item.id),
+          onDelete: canDelete ? () => viewModel.deleteItem(item.id) : null,
         );
       },
     );

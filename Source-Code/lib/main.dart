@@ -6,6 +6,7 @@ import 'package:dropora/data/services/local_storage_service.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/onboarding_viewmodel.dart';
+import 'package:dropora/viewmodels/profile_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
@@ -23,12 +24,18 @@ Future<void> main() async {
         ? 'Firebase Auth'
         : 'Local Auth (Offline)',
   );
+  final profileViewModel = ProfileViewModel(
+    authRepository: authRepository,
+    authViewModel: authViewModel,
+  );
 
   runApp(
     DroporaApp(
       homeViewModel: homeViewModel,
       onboardingViewModel: onboardingViewModel,
+      authRepository: authRepository,
       authViewModel: authViewModel,
+      profileViewModel: profileViewModel,
     ),
   );
 }

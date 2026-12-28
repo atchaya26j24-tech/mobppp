@@ -57,6 +57,12 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> deleteItem(String id) async {
+    _items = _items.where((item) => item.id != id).toList();
+    await _repository.saveAll(_items);
+    notifyListeners();
+  }
+
   void selectTab(int index) {
     if (_selectedTabIndex == index) return;
     _selectedTabIndex = index;
