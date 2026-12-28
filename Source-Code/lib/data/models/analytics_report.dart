@@ -1,3 +1,4 @@
+import 'package:dropora/core/security/input_sanitizer.dart';
 import 'package:dropora/data/models/relief_request.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -132,13 +133,5 @@ class AnalyticsSummary {
     return buffer.toString().trimRight();
   }
 
-  static String _escape(String value) {
-    final escaped = value.replaceAll('"', '""');
-    if (escaped.contains(',') ||
-        escaped.contains('"') ||
-        escaped.contains('\n')) {
-      return '"$escaped"';
-    }
-    return escaped;
-  }
+  static String _escape(String value) => InputSanitizer.sanitizeCsvCell(value);
 }

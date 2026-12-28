@@ -25,6 +25,7 @@ import 'package:dropora/views/widgets/drop_item_card.dart';
 import 'package:dropora/views/widgets/dropora_logo.dart';
 import 'package:dropora/views/widgets/empty_state_view.dart';
 import 'package:dropora/views/widgets/metric_stat_card.dart';
+import 'package:dropora/views/widgets/module_tile_card.dart';
 import 'package:dropora/views/widgets/primary_button.dart';
 import 'package:dropora/views/widgets/section_header.dart';
 import 'package:dropora/views/widgets/status_badge.dart';
@@ -358,158 +359,95 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.xl),
-        if (volunteerViewModel != null) ...[
-          Card(
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: scheme.primaryContainer,
-                foregroundColor: scheme.onPrimaryContainer,
-                child: const Icon(Icons.groups_outlined),
-              ),
-              title: Text(
-                'Volunteer team',
-                style: theme.textTheme.titleMedium,
-              ),
-              subtitle: Text(
-                '${volunteerViewModel!.availableCount} available • ${volunteerViewModel!.assignedCount} assigned',
-                style: theme.textTheme.bodyMedium,
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.of(context).pushNamed(AppRoutes.volunteers);
-              },
-            ),
+        if (volunteerViewModel != null ||
+            deliveryTrackingViewModel != null ||
+            emergencyInfoViewModel != null ||
+            reportsViewModel != null ||
+            offlineSyncViewModel != null ||
+            settingsViewModel != null) ...[
+          const SectionHeader(
+            title: 'Quick access',
+            subtitle: 'Jump to relief operations, reports, and settings',
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        if (volunteerViewModel != null) ...[
+          ModuleTileCard(
+            icon: Icons.groups_outlined,
+            title: 'Volunteer team',
+            subtitle:
+                '${volunteerViewModel!.availableCount} available • ${volunteerViewModel!.assignedCount} assigned',
+            onTap: () => Navigator.of(context).pushNamed(AppRoutes.volunteers),
+          ),
+          const SizedBox(height: AppSpacing.sm),
         ],
         if (deliveryTrackingViewModel != null) ...[
-          Card(
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: scheme.secondaryContainer,
-                foregroundColor: scheme.onSecondaryContainer,
-                child: const Icon(Icons.local_shipping_outlined),
-              ),
-              title: Text(
-                'Delivery tracking',
-                style: theme.textTheme.titleMedium,
-              ),
-              subtitle: Text(
+          ModuleTileCard(
+            icon: Icons.local_shipping_outlined,
+            iconBackgroundColor: scheme.secondaryContainer,
+            iconForegroundColor: scheme.onSecondaryContainer,
+            title: 'Delivery tracking',
+            subtitle:
                 '${deliveryTrackingViewModel!.activeCount} active • ${deliveryTrackingViewModel!.delayedCount} delayed',
-                style: theme.textTheme.bodyMedium,
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.of(context).pushNamed(AppRoutes.deliveryTracking);
-              },
-            ),
+            onTap: () =>
+                Navigator.of(context).pushNamed(AppRoutes.deliveryTracking),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.sm),
         ],
         if (emergencyInfoViewModel != null) ...[
-          Card(
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: AppColors.errorSoft,
-                foregroundColor: AppColors.error,
-                child: const Icon(Icons.health_and_safety_outlined),
-              ),
-              title: Text(
-                'Emergency & safety',
-                style: theme.textTheme.titleMedium,
-              ),
-              subtitle: Text(
+          ModuleTileCard(
+            icon: Icons.health_and_safety_outlined,
+            iconBackgroundColor: AppColors.errorSoft,
+            iconForegroundColor: AppColors.error,
+            title: 'Emergency & safety',
+            subtitle:
                 '${emergencyInfoViewModel!.contacts.length} hotlines • ${emergencyInfoViewModel!.guidelines.length} safety guides',
-                style: theme.textTheme.bodyMedium,
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.of(context).pushNamed(AppRoutes.emergencyInfo);
-              },
-            ),
+            badgeText: '24/7',
+            onTap: () =>
+                Navigator.of(context).pushNamed(AppRoutes.emergencyInfo),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.sm),
         ],
         if (reportsViewModel != null) ...[
-          Card(
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: scheme.primaryContainer,
-                foregroundColor: scheme.onPrimaryContainer,
-                child: const Icon(Icons.bar_chart_outlined),
-              ),
-              title: Text(
-                'Reports & analytics',
-                style: theme.textTheme.titleMedium,
-              ),
-              subtitle: Text(
+          ModuleTileCard(
+            icon: Icons.bar_chart_outlined,
+            title: 'Reports & analytics',
+            subtitle:
                 '${reportsViewModel!.summary.onTimePercent}% on-time • ${reportsViewModel!.summary.totalUnitsDelivered} units delivered',
-                style: theme.textTheme.bodyMedium,
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.of(context).pushNamed(AppRoutes.reports);
-              },
-            ),
+            onTap: () => Navigator.of(context).pushNamed(AppRoutes.reports),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.sm),
         ],
         if (offlineSyncViewModel != null) ...[
-          Card(
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: offlineSyncViewModel!.isOnline
-                    ? AppColors.successSoft
-                    : AppColors.warningSoft,
-                foregroundColor: offlineSyncViewModel!.isOnline
-                    ? AppColors.success
-                    : AppColors.warning,
-                child: Icon(
-                  offlineSyncViewModel!.isOnline
-                      ? Icons.cloud_done_outlined
-                      : Icons.cloud_off_outlined,
-                ),
-              ),
-              title: Text(
-                'Offline storage & sync',
-                style: theme.textTheme.titleMedium,
-              ),
-              subtitle: Text(
+          ModuleTileCard(
+            icon: offlineSyncViewModel!.isOnline
+                ? Icons.cloud_done_outlined
+                : Icons.cloud_off_outlined,
+            iconBackgroundColor: offlineSyncViewModel!.isOnline
+                ? AppColors.successSoft
+                : AppColors.warningSoft,
+            iconForegroundColor: offlineSyncViewModel!.isOnline
+                ? AppColors.success
+                : AppColors.warning,
+            title: 'Offline storage & sync',
+            subtitle:
                 '${offlineSyncViewModel!.unsyncedCount} queued • ${offlineSyncViewModel!.isOnline ? 'Online' : 'Offline'}',
-                style: theme.textTheme.bodyMedium,
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.of(context).pushNamed(AppRoutes.offlineSync);
-              },
-            ),
+            onTap: () => Navigator.of(context).pushNamed(AppRoutes.offlineSync),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.sm),
         ],
         if (settingsViewModel != null) ...[
-          Card(
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: scheme.secondaryContainer,
-                foregroundColor: scheme.onSecondaryContainer,
-                child: const Icon(Icons.translate_outlined),
-              ),
-              title: Text(
-                l10n.languageAndAccessibility,
-                style: theme.textTheme.titleMedium,
-              ),
-              subtitle: Text(
+          ModuleTileCard(
+            icon: Icons.translate_outlined,
+            iconBackgroundColor: scheme.secondaryContainer,
+            iconForegroundColor: scheme.onSecondaryContainer,
+            title: l10n.languageAndAccessibility,
+            subtitle:
                 '${settingsViewModel!.locale.languageCode == 'ta' ? 'தமிழ்' : 'English'} • ${(settingsViewModel!.textScaleFactor * 100).round()}% text${settingsViewModel!.highContrast ? ' • High contrast' : ''}',
-                style: theme.textTheme.bodyMedium,
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.of(context)
-                    .pushNamed(AppRoutes.accessibilitySettings);
-              },
-            ),
+            onTap: () => Navigator.of(context)
+                .pushNamed(AppRoutes.accessibilitySettings),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.xl),
         ],
         SectionHeader(
           title: 'Workspace items',

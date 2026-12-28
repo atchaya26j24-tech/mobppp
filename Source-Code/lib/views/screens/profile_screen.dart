@@ -286,6 +286,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
+            const SectionHeader(
+              title: 'Security & privacy',
+              subtitle: 'Active local protections in this build',
+            ),
+            const SizedBox(height: AppSpacing.md),
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  children: [
+                    _PermissionRow(
+                      label: 'Salted SHA-256 local auth',
+                      allowed: true,
+                    ),
+                    SizedBox(height: AppSpacing.sm),
+                    _PermissionRow(
+                      label: 'CSV formula injection guard',
+                      allowed: true,
+                    ),
+                    SizedBox(height: AppSpacing.sm),
+                    _PermissionRow(
+                      label: 'Cleartext HTTP blocked (Android)',
+                      allowed: true,
+                    ),
+                    SizedBox(height: AppSpacing.sm),
+                    _PermissionRow(
+                      label: 'Failed-attempt brute-force lockout',
+                      allowed: true,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
             PrimaryButton(
               label: vm.isAuthenticated ? 'Sign out' : 'Sign in',
               icon: vm.isAuthenticated

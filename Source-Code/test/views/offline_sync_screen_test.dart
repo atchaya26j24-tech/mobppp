@@ -51,6 +51,8 @@ void main() {
       find.byType(ListView),
       const Offset(0, -250),
     );
+    await tester.ensureVisible(find.text('Offline storage & sync'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Offline storage & sync'));
     await tester.pumpAndSettle();
 

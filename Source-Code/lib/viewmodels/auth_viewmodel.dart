@@ -1,3 +1,4 @@
+import 'package:dropora/core/security/input_sanitizer.dart';
 import 'package:dropora/data/models/auth_user.dart';
 import 'package:dropora/data/models/user_role.dart';
 import 'package:dropora/data/repositories/auth_repository.dart';
@@ -43,8 +44,6 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-
   void clearMessages() {
     if (_errorMessage == null && _infoMessage == null) return;
     _errorMessage = null;
@@ -57,8 +56,8 @@ class AuthViewModel extends ChangeNotifier {
     required String password,
   }) async {
     clearMessages();
-    final trimmedEmail = email.trim();
-    if (!_emailPattern.hasMatch(trimmedEmail)) {
+    final trimmedEmail = InputSanitizer.sanitizeText(email, maxLength: 254);
+    if (!InputSanitizer.isValidEmail(trimmedEmail)) {
       _errorMessage = 'Enter a valid email address.';
       notifyListeners();
       return false;
@@ -96,14 +95,15 @@ class AuthViewModel extends ChangeNotifier {
       notifyListeners();
       return false;
     }
-    final trimmedEmail = email.trim();
-    if (!_emailPattern.hasMatch(trimmedEmail)) {
+    final trimmedEmail = InputSanitizer.sanitizeText(email, maxLength: 254);
+    if (!InputSanitizer.isValidEmail(trimmedEmail)) {
       _errorMessage = 'Enter a valid email address.';
       notifyListeners();
       return false;
     }
-    if (password.length < 6) {
-      _errorMessage = 'Password must be at least 6 characters.';
+    final passwordIssue = InputSanitizer.passwordStrengthIssue(password);
+    if (passwordIssue != null) {
+      _errorMessage = passwordIssue;
       notifyListeners();
       return false;
     }
@@ -131,8 +131,8 @@ class AuthViewModel extends ChangeNotifier {
 
   Future<bool> sendPasswordReset({required String email}) async {
     clearMessages();
-    final trimmedEmail = email.trim();
-    if (!_emailPattern.hasMatch(trimmedEmail)) {
+    final trimmedEmail = InputSanitizer.sanitizeText(email, maxLength: 254);
+    if (!InputSanitizer.isValidEmail(trimmedEmail)) {
       _errorMessage = 'Enter a valid email address.';
       notifyListeners();
       return false;

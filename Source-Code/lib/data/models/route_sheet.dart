@@ -1,3 +1,4 @@
+import 'package:dropora/core/security/input_sanitizer.dart';
 import 'package:dropora/core/utils/geo_distance.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -139,13 +140,6 @@ class DeliveryRouteSheet {
     return buffer.toString().trimRight();
   }
 
-  static String _csvField(String value) {
-    final escaped = value.replaceAll('"', '""');
-    if (escaped.contains(',') ||
-        escaped.contains('"') ||
-        escaped.contains('\n')) {
-      return '"$escaped"';
-    }
-    return escaped;
-  }
+  static String _csvField(String value) =>
+      InputSanitizer.sanitizeCsvCell(value);
 }

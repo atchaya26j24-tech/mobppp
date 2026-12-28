@@ -69,5 +69,38 @@ void main() {
       expect(reset, isTrue);
       expect(viewModel.infoMessage, contains('sam@example.com'));
     });
+
+    test('locks account after repeated failed sign-in attempts', () async {
+      await viewModel.signUp(
+        fullName: 'Guard User',
+        email: 'guard@example.com',
+        password: 'password123',
+        confirmPassword: 'password123',
+      );
+      await viewModel.signOut();
+
+      for (var i = 0; i < LocalAuthService.maxFailedAttempts; i++) {
+        final ok = await viewModel.signIn(
+          email: 'guard@example.com',
+          password: 'wrongpassword',
+        );
+        expect(ok, isFalse);
+      }
+
+      final locked = await viewModel.signIn(
+        email: 'guard@example.com',
+        password: 'password123',
+      );
+      expect(locked, isFalse);
+      expect(viewModel.errorMessage, contains('Too many failed sign-in'));
+
+      // Reset clears lockout state.
+      await viewModel.sendPasswordReset(email: 'guard@example.com');
+      final unlocked = await viewModel.signIn(
+        email: 'guard@example.com',
+        password: 'password123',
+      );
+      expect(unlocked, isTrue);
+    });
   });
 }
