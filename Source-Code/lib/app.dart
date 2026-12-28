@@ -36,6 +36,7 @@ import 'package:dropora/views/screens/profile_screen.dart';
 import 'package:dropora/views/screens/relief_map_screen.dart';
 import 'package:dropora/views/screens/relief_requests_screen.dart';
 import 'package:dropora/views/screens/route_planning_screen.dart';
+import 'package:dropora/views/screens/route_sheet_screen.dart';
 import 'package:dropora/views/screens/splash_screen.dart';
 import 'package:dropora/views/screens/volunteers_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -141,6 +142,9 @@ class DroporaApp extends StatelessWidget {
       AppRoutes.routePlanner: (_) => RoutePlanningScreen(
             viewModel: resolvedRouteVm,
             authViewModel: resolvedAuthVm,
+          ),
+      AppRoutes.routeSheet: (_) => RouteSheetScreen(
+            viewModel: resolvedRouteVm,
           ),
       AppRoutes.locationSettings: (_) => LocationSettingsScreen(
             viewModel: resolvedLocationVm,

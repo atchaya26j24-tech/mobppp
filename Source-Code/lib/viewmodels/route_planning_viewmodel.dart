@@ -1,6 +1,8 @@
 import 'package:dropora/core/utils/geo_distance.dart';
 import 'package:dropora/core/utils/route_optimizer.dart';
+import 'package:dropora/core/utils/route_sheet_generator.dart';
 import 'package:dropora/data/models/delivery_route.dart';
+import 'package:dropora/data/models/route_sheet.dart';
 import 'package:dropora/data/repositories/route_planning_repository.dart';
 import 'package:flutter/foundation.dart';
 
@@ -159,5 +161,14 @@ class RoutePlanningViewModel extends ChangeNotifier {
     double lon2,
   ) {
     return GeoDistance.haversineKm(lat1, lon1, lat2, lon2);
+  }
+
+  DeliveryRouteSheet buildRouteSheet({DateTime? generatedAt}) {
+    return RouteSheetGenerator.generate(
+      meta: _meta,
+      stops: _stops,
+      strategy: _selectedStrategy,
+      generatedAt: generatedAt,
+    );
   }
 }

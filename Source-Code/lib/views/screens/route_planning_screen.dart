@@ -1,3 +1,4 @@
+import 'package:dropora/core/routes/app_routes.dart';
 import 'package:dropora/core/theme/app_colors.dart';
 import 'package:dropora/core/theme/app_spacing.dart';
 import 'package:dropora/core/utils/geo_distance.dart';
@@ -77,6 +78,13 @@ class RoutePlanningScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Route Planner'),
             actions: [
+              IconButton(
+                tooltip: 'Route sheet',
+                icon: const Icon(Icons.description_outlined),
+                onPressed: () {
+                  Navigator.of(context).pushNamed(AppRoutes.routeSheet);
+                },
+              ),
               if (canEdit && stops.length > 2)
                 TextButton.icon(
                   onPressed: viewModel.optimizeStopOrder,

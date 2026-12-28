@@ -12,6 +12,7 @@ class AppRoutes {
   static const String volunteers = '/volunteers';
   static const String map = '/map';
   static const String routePlanner = '/route-planner';
+  static const String routeSheet = '/route-sheet';
   static const String locationSettings = '/location-settings';
   static const String profile = '/profile';
 }
