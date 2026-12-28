@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f6b12ba] - 2026-12-28 22:09:54 IST
+
+- **Progression**: `e741b9b` --> `f27c6b2` --> `f6b12ba`
+- **Old Commit Hash**: `e741b9b`
+- **New Commit Hash**: `f6b12ba`
+- **Timestamp (IST)**: `2026-12-28 22:09:54 IST`
+- **Commit Message**: `prompt-24: unit testing, integration testing, bug fixes and final build verification`
+
+### Progression Summary
+Added unit tests (`test/unit/core_and_services_test.dart`) covering AppLocalizations (en/ta), AppLocalizationsScope, AppSettings JSON clamping, SyncQueueItem serialization, InventoryItem stock levels, DeliveryShipment progress, CSV formula neutralization in AnalyticsSummary and DeliveryRouteSheet, LocalAuthService isolation/lockout, corrupted cache recovery, and Firebase offline fallback.
+Added end-to-end integration tests (`test/integration/dropora_integration_test.dart`) covering onboarding-to-registration-to-sign-out, route planning-to-route-sheet-to-reports, Tamil/accessibility global overrides, and DroporaApp rebuild state preservation.
+Fixed 3 real bugs: converted DroporaApp to a StatefulWidget so fallback ViewModels are created once and disposed cleanly (fixing leaks and state resets on rebuild), added a TextEditingController in ReportsScreen so Clear filters clears visible search text, and wired 5 hardcoded Quick access tile titles in HomeScreen to AppLocalizations.
+Verified flutter analyze (No issues found!), full test suite (80/80 passed: 79/80 + Flow 3 rerun 4/4), flutter build web --release (Wasm dry run succeeded, built build/web), and flutter build apk --release (built 53.5MB app-release.apk).
+
+### Keylogger Report
+The newest active session log, setup/keylogger/Windows/logs/2026-12-28__21-11-11.log (903 bytes, last modified at 9:46:23 PM IST), recorded the prompt-22, prompt-23, and prompt-24 requests typed in VS Code alongside non-project system entries (omitted for privacy).
+The previous session log, 2026-12-28__15-01-11.log (2,039 bytes, 3:53:08 PM IST), covered earlier prompt-20 and prompt-21 activity.
+No source code edits were typed in the log; all tests, bug fixes, and build verification commands were executed by the assistant.
+All keylogger logs and executables remain unstaged and excluded from Git.
+
+---
+
 ## [e741b9b] - 2026-12-28 21:37:17 IST
 
 - **Progression**: `a704c8d` --> `7235b76` --> `e741b9b`
