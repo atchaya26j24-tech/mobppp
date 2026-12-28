@@ -5,8 +5,10 @@ import 'package:dropora/core/theme/app_spacing.dart';
 import 'package:dropora/data/models/user_role.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
+import 'package:dropora/viewmodels/inventory_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_request_viewmodel.dart';
+import 'package:dropora/views/screens/inventory_screen.dart';
 import 'package:dropora/views/screens/profile_screen.dart';
 import 'package:dropora/views/screens/relief_requests_screen.dart';
 import 'package:dropora/views/widgets/add_item_sheet.dart';
@@ -27,12 +29,14 @@ class HomeScreen extends StatelessWidget {
     this.authViewModel,
     this.profileViewModel,
     this.reliefRequestViewModel,
+    this.inventoryViewModel,
   });
 
   final HomeViewModel viewModel;
   final AuthViewModel? authViewModel;
   final ProfileViewModel? profileViewModel;
   final ReliefRequestViewModel? reliefRequestViewModel;
+  final InventoryViewModel? inventoryViewModel;
 
   BadgeTone _roleTone(UserRole role) {
     return switch (role) {
@@ -71,6 +75,64 @@ class HomeScreen extends StatelessWidget {
         final role = authViewModel?.currentRole ?? UserRole.member;
         final canCreate = role.canCreateItems;
         final canDelete = role.canDeleteItems;
+
+        final tabs = <({Widget body, NavigationDestination destination})>[
+          (
+            body: _buildDashboardTab(context, role, canCreate, canDelete),
+            destination: const NavigationDestination(
+              icon: Icon(Icons.dashboard_outlined),
+              selectedIcon: Icon(Icons.dashboard),
+              label: 'Home',
+            ),
+          ),
+          if (reliefRequestViewModel != null)
+            (
+              body: ReliefRequestsScreen(
+                viewModel: reliefRequestViewModel!,
+                authViewModel: authViewModel,
+                showAppBar: false,
+              ),
+              destination: const NavigationDestination(
+                icon: Icon(Icons.volunteer_activism_outlined),
+                selectedIcon: Icon(Icons.volunteer_activism),
+                label: 'Relief',
+              ),
+            ),
+          if (inventoryViewModel != null)
+            (
+              body: InventoryScreen(
+                viewModel: inventoryViewModel!,
+                authViewModel: authViewModel,
+                showAppBar: false,
+              ),
+              destination: const NavigationDestination(
+                icon: Icon(Icons.inventory_2_outlined),
+                selectedIcon: Icon(Icons.inventory_2),
+                label: 'Inventory',
+              ),
+            ),
+          (
+            body: _buildWorkspaceTab(context),
+            destination: const NavigationDestination(
+              icon: Icon(Icons.palette_outlined),
+              selectedIcon: Icon(Icons.palette),
+              label: 'UI Kit',
+            ),
+          ),
+          if (profileViewModel != null)
+            (
+              body: ProfileScreen(
+                viewModel: profileViewModel!,
+                showAppBar: false,
+              ),
+              destination: const NavigationDestination(
+                icon: Icon(Icons.person_outline),
+                selectedIcon: Icon(Icons.person),
+                label: 'Profile',
+              ),
+            ),
+        ];
+        final activeIndex = viewModel.selectedTabIndex.clamp(0, tabs.length - 1);
 
         return Scaffold(
           appBar: AppBar(
@@ -120,35 +182,8 @@ class HomeScreen extends StatelessWidget {
           ),
           body: viewModel.isLoading
               ? const Center(child: CircularProgressIndicator())
-              : switch (viewModel.selectedTabIndex) {
-                  0 => _buildDashboardTab(context, role, canCreate, canDelete),
-                  1 => reliefRequestViewModel != null
-                      ? ReliefRequestsScreen(
-                          viewModel: reliefRequestViewModel!,
-                          authViewModel: authViewModel,
-                          showAppBar: false,
-                        )
-                      : _buildWorkspaceTab(context),
-                  2 => reliefRequestViewModel != null
-                      ? _buildWorkspaceTab(context)
-                      : profileViewModel != null
-                          ? ProfileScreen(
-                              viewModel: profileViewModel!,
-                              showAppBar: false,
-                            )
-                          : const Center(
-                              child: Text('Profile view unavailable.'),
-                            ),
-                  _ => profileViewModel != null
-                      ? ProfileScreen(
-                          viewModel: profileViewModel!,
-                          showAppBar: false,
-                        )
-                      : const Center(
-                          child: Text('Profile view unavailable.'),
-                        ),
-                },
-          floatingActionButton: viewModel.selectedTabIndex == 0 && canCreate
+              : tabs[activeIndex].body,
+          floatingActionButton: activeIndex == 0 && canCreate
               ? FloatingActionButton(
                   onPressed: () => _openAddItemSheet(context),
                   tooltip: 'Add item',
@@ -156,32 +191,9 @@ class HomeScreen extends StatelessWidget {
                 )
               : null,
           bottomNavigationBar: NavigationBar(
-            selectedIndex: viewModel.selectedTabIndex,
+            selectedIndex: activeIndex,
             onDestinationSelected: viewModel.selectTab,
-            destinations: [
-              const NavigationDestination(
-                icon: Icon(Icons.dashboard_outlined),
-                selectedIcon: Icon(Icons.dashboard),
-                label: 'Home',
-              ),
-              if (reliefRequestViewModel != null)
-                const NavigationDestination(
-                  icon: Icon(Icons.volunteer_activism_outlined),
-                  selectedIcon: Icon(Icons.volunteer_activism),
-                  label: 'Relief',
-                ),
-              const NavigationDestination(
-                icon: Icon(Icons.palette_outlined),
-                selectedIcon: Icon(Icons.palette),
-                label: 'UI Kit',
-              ),
-              if (profileViewModel != null)
-                const NavigationDestination(
-                  icon: Icon(Icons.person_outline),
-                  selectedIcon: Icon(Icons.person),
-                  label: 'Profile',
-                ),
-            ],
+            destinations: tabs.map((tab) => tab.destination).toList(),
           ),
         );
       },
