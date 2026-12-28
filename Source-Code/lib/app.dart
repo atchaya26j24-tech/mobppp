@@ -8,6 +8,7 @@ import 'package:dropora/data/repositories/gps_location_repository.dart';
 import 'package:dropora/data/repositories/inventory_repository.dart';
 import 'package:dropora/data/repositories/relief_location_repository.dart';
 import 'package:dropora/data/repositories/relief_request_repository.dart';
+import 'package:dropora/data/repositories/reports_repository.dart';
 import 'package:dropora/data/repositories/route_planning_repository.dart';
 import 'package:dropora/data/repositories/volunteer_repository.dart';
 import 'package:dropora/data/services/auth_service.dart';
@@ -17,6 +18,7 @@ import 'package:dropora/data/services/gps_location_service.dart';
 import 'package:dropora/data/services/inventory_service.dart';
 import 'package:dropora/data/services/relief_location_service.dart';
 import 'package:dropora/data/services/relief_request_service.dart';
+import 'package:dropora/data/services/reports_service.dart';
 import 'package:dropora/data/services/route_planning_service.dart';
 import 'package:dropora/data/services/volunteer_service.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
@@ -29,6 +31,7 @@ import 'package:dropora/viewmodels/onboarding_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_map_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_request_viewmodel.dart';
+import 'package:dropora/viewmodels/reports_viewmodel.dart';
 import 'package:dropora/viewmodels/route_planning_viewmodel.dart';
 import 'package:dropora/viewmodels/volunteer_viewmodel.dart';
 import 'package:dropora/views/screens/auth/forgot_password_screen.dart';
@@ -43,6 +46,7 @@ import 'package:dropora/views/screens/onboarding_screen.dart';
 import 'package:dropora/views/screens/profile_screen.dart';
 import 'package:dropora/views/screens/relief_map_screen.dart';
 import 'package:dropora/views/screens/relief_requests_screen.dart';
+import 'package:dropora/views/screens/reports_screen.dart';
 import 'package:dropora/views/screens/route_planning_screen.dart';
 import 'package:dropora/views/screens/route_sheet_screen.dart';
 import 'package:dropora/views/screens/splash_screen.dart';
@@ -65,6 +69,7 @@ class DroporaApp extends StatelessWidget {
     this.routePlanningViewModel,
     this.deliveryTrackingViewModel,
     this.emergencyInfoViewModel,
+    this.reportsViewModel,
     this.initialRoute = AppRoutes.splash,
     this.splashDuration = const Duration(milliseconds: 1800),
   });
@@ -82,6 +87,7 @@ class DroporaApp extends StatelessWidget {
   final RoutePlanningViewModel? routePlanningViewModel;
   final DeliveryTrackingViewModel? deliveryTrackingViewModel;
   final EmergencyInfoViewModel? emergencyInfoViewModel;
+  final ReportsViewModel? reportsViewModel;
   final String initialRoute;
   final Duration splashDuration;
 
@@ -128,6 +134,10 @@ class DroporaApp extends StatelessWidget {
         (EmergencyInfoViewModel(
           const LocalEmergencyInfoRepository(LocalEmergencyInfoService()),
         )..loadEmergencyInfo());
+    final resolvedReportsVm = reportsViewModel ??
+        (ReportsViewModel(
+          const LocalReportsRepository(LocalReportsService()),
+        )..loadReports());
 
     final routes = <String, WidgetBuilder>{
       AppRoutes.splash: (_) => SplashScreen(
@@ -173,6 +183,9 @@ class DroporaApp extends StatelessWidget {
       AppRoutes.emergencyInfo: (_) => EmergencyInfoScreen(
             viewModel: resolvedEmergencyVm,
           ),
+      AppRoutes.reports: (_) => ReportsScreen(
+            viewModel: resolvedReportsVm,
+          ),
       AppRoutes.locationSettings: (_) => LocationSettingsScreen(
             viewModel: resolvedLocationVm,
           ),
@@ -187,6 +200,7 @@ class DroporaApp extends StatelessWidget {
             reliefMapViewModel: resolvedMapVm,
             deliveryTrackingViewModel: resolvedTrackingVm,
             emergencyInfoViewModel: resolvedEmergencyVm,
+            reportsViewModel: resolvedReportsVm,
           ),
     };
 

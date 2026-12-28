@@ -11,6 +11,7 @@ import 'package:dropora/viewmodels/inventory_viewmodel.dart';
 import 'package:dropora/viewmodels/profile_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_map_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_request_viewmodel.dart';
+import 'package:dropora/viewmodels/reports_viewmodel.dart';
 import 'package:dropora/viewmodels/volunteer_viewmodel.dart';
 import 'package:dropora/views/screens/inventory_screen.dart';
 import 'package:dropora/views/screens/profile_screen.dart';
@@ -38,6 +39,7 @@ class HomeScreen extends StatelessWidget {
     this.reliefMapViewModel,
     this.deliveryTrackingViewModel,
     this.emergencyInfoViewModel,
+    this.reportsViewModel,
   });
 
   final HomeViewModel viewModel;
@@ -49,6 +51,7 @@ class HomeScreen extends StatelessWidget {
   final ReliefMapViewModel? reliefMapViewModel;
   final DeliveryTrackingViewModel? deliveryTrackingViewModel;
   final EmergencyInfoViewModel? emergencyInfoViewModel;
+  final ReportsViewModel? reportsViewModel;
 
   BadgeTone _roleTone(UserRole role) {
     return switch (role) {
@@ -413,6 +416,30 @@ class HomeScreen extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.emergencyInfo);
+              },
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        if (reportsViewModel != null) ...[
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: scheme.primaryContainer,
+                foregroundColor: scheme.onPrimaryContainer,
+                child: const Icon(Icons.bar_chart_outlined),
+              ),
+              title: Text(
+                'Reports & analytics',
+                style: theme.textTheme.titleMedium,
+              ),
+              subtitle: Text(
+                '${reportsViewModel!.summary.onTimePercent}% on-time • ${reportsViewModel!.summary.totalUnitsDelivered} units delivered',
+                style: theme.textTheme.bodyMedium,
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.of(context).pushNamed(AppRoutes.reports);
               },
             ),
           ),

@@ -53,14 +53,28 @@ void main() {
     expect(find.text('50%'), findsOneWidget);
     expect(find.text('1 of 2 done'), findsOneWidget);
 
-    await tester.drag(find.byType(ListView), const Offset(0, -320));
+    await tester.dragUntilVisible(
+      find.widgetWithText(ChoiceChip, 'Done'),
+      find.byType(ListView),
+      const Offset(0, -250),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Done'));
     await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.text('Wire dashboard'),
+      find.byType(ListView),
+      const Offset(0, -180),
+    );
     expect(find.text('Wire dashboard'), findsOneWidget);
     expect(find.text('Brand colors'), findsNothing);
 
+    await tester.dragUntilVisible(
+      find.widgetWithText(ChoiceChip, 'All'),
+      find.byType(ListView),
+      const Offset(0, 180),
+    );
     await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -68,6 +82,11 @@ void main() {
       'Design',
     );
     await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.text('Brand colors'),
+      find.byType(ListView),
+      const Offset(0, -180),
+    );
     expect(find.text('Brand colors'), findsOneWidget);
     expect(find.text('Wire dashboard'), findsNothing);
   });

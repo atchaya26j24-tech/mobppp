@@ -54,7 +54,11 @@ void main() {
     await tester.tap(find.text('Create item'));
     await tester.pumpAndSettle();
 
-    await tester.drag(find.byType(ListView), const Offset(0, -360));
+    await tester.dragUntilVisible(
+      find.text('Item 1'),
+      find.byType(ListView),
+      const Offset(0, -250),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Item 1'), findsOneWidget);
     expect(find.byTooltip('Delete item'), findsNothing);
@@ -72,7 +76,11 @@ void main() {
     // Back on Home tab: Admin sees Delete button and can delete Item 1.
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView), const Offset(0, -360));
+    await tester.dragUntilVisible(
+      find.byTooltip('Delete item'),
+      find.byType(ListView),
+      const Offset(0, -250),
+    );
     await tester.pumpAndSettle();
     expect(find.byTooltip('Delete item'), findsOneWidget);
 
