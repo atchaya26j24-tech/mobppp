@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [46bd47f] - 2026-12-28 22:12:21 IST
+
+- **Progression**: `f6b12ba` --> `78b2d69` --> `46bd47f`
+- **Old Commit Hash**: `f6b12ba`
+- **New Commit Hash**: `46bd47f`
+- **Timestamp (IST)**: `2026-12-28 22:12:21 IST`
+- **Commit Message**: `prompt-25: final APK packaging, documentation and release preparation`
+
+### Progression Summary
+Packaged the verified release APK into `apk/dropora-1.0.0.apk` (56,116,794 bytes / 53.5 MB) and generated `apk/SHA256SUMS.txt` (`5E09C9647F2D711033B33AC69365DE8C84117E3BE70BF2402479B981B7B647FA`).
+Rewrote root `README.md` with complete Dropora v1.0.0+1 overview, feature inventory, architecture tree, quick-start commands, verification results, and APK installation instructions.
+Updated `Source-Code/README.md` and `apk/README.md` with accurate build/checksum/install workflows, and added `RELEASE_NOTES.md` covering v1.0.0 highlights, bug fixes, known notes, and the pre-store release checklist.
+Scanned `Source-Code/` to confirm no Firebase configs, API keys, local properties, or signing keystores are tracked.
+
+### Keylogger Report
+The newest active session log, setup/keylogger/Windows/logs/2026-12-28__21-11-11.log (last modified at 9:46:23 PM IST), recorded the prompt-22 through prompt-25 requests typed in VS Code alongside non-project system entries (omitted for privacy).
+The previous session log, 2026-12-28__15-01-11.log (2,039 bytes, 3:53:08 PM IST), covered earlier prompt-20 and prompt-21 activity.
+No source code edits were typed in the log; all APK packaging, checksum generation, documentation updates, and secret scans were performed by the assistant.
+All keylogger logs and executables remain unstaged and excluded from Git.
+
+---
+
 ## [f6b12ba] - 2026-12-28 22:09:54 IST
 
 - **Progression**: `e741b9b` --> `f27c6b2` --> `f6b12ba`
