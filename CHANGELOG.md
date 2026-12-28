@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0af6a2e] - 2026-12-28 15:00:53 IST
+
+- **Progression**: `24b8f3c` --> `ed53a87` --> `0af6a2e`
+- **Old Commit Hash**: `24b8f3c`
+- **New Commit Hash**: `0af6a2e`
+- **Timestamp (IST)**: `2026-12-28 15:00:53 IST`
+- **Commit Message**: `prompt-18: delivery tracking and status management`
+
+### Progression Summary
+Added TrackingStage (dispatched, inTransit, arrived, delivered, delayed), DeliveryEvent, and DeliveryShipment models along with seeded LocalDeliveryTrackingService (3 shipments with event histories), DeliveryTrackingRepository, and DeliveryTrackingViewModel.
+Built DeliveryTrackingCard (progress bar, ETA, expandable timeline, role-gated status transition controls, Admin-only delete), CreateShipmentSheet modal form, and DeliveryTrackingScreen with Active/Delivered/Delayed KPIs, search, and stage filter chips.
+Wired `/delivery-tracking` in AppRoutes, DroporaApp, and main.dart, and added a quick-access Delivery tracking card on HomeScreen's dashboard.
+Verified with flutter analyze (No issues found!) and flutter test (49/49 tests passed, including new DeliveryTrackingViewModel unit tests and DeliveryTrackingScreen RBAC widget tests).
+
+### Keylogger Report
+The newest file in setup/keylogger/Windows/logs/, 2026-12-28__14-28-43.log (1 byte), remains empty since 2:28:43 PM.
+The latest active log, 2026-12-28__13-01-44.log (273 bytes), was last modified at 1:08:13 PM and reflects earlier prompt-13 and prompt-14 requests.
+No new keylogger entries were recorded or flushed for the prompt-18 request submitted in chat.
+All delivery tracking models, services, ViewModels, UI components, and tests were written by the assistant; keylogger logs and executables remain unstaged and excluded from Git.
+
+---
+
 ## [24b8f3c] - 2026-12-28 14:55:38 IST
 
 - **Progression**: `21ab591` --> `26b44fd` --> `24b8f3c`
