@@ -1,9 +1,11 @@
 import 'package:dropora/core/config/google_maps_config.dart';
+import 'package:dropora/core/routes/app_routes.dart';
 import 'package:dropora/core/theme/app_colors.dart';
 import 'package:dropora/core/theme/app_spacing.dart';
 import 'package:dropora/data/models/relief_location.dart';
 import 'package:dropora/data/models/user_role.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
+import 'package:dropora/viewmodels/location_viewmodel.dart';
 import 'package:dropora/viewmodels/relief_map_viewmodel.dart';
 import 'package:dropora/views/widgets/status_badge.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -14,11 +16,13 @@ class ReliefMapScreen extends StatelessWidget {
     super.key,
     required this.viewModel,
     this.authViewModel,
+    this.locationViewModel,
     this.useNativeMap,
   });
 
   final ReliefMapViewModel viewModel;
   final AuthViewModel? authViewModel;
+  final LocationViewModel? locationViewModel;
   final bool? useNativeMap;
 
   Color _markerColor(ReliefSiteType type) {
@@ -71,9 +75,11 @@ class ReliefMapScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nativeMapActive = useNativeMap ?? GoogleMapsConfig.isConfigured;
-    final listenable = authViewModel != null
-        ? Listenable.merge([viewModel, authViewModel!])
-        : viewModel;
+    final listenable = Listenable.merge([
+      viewModel,
+      ?authViewModel,
+      ?locationViewModel,
+    ]);
 
     return ListenableBuilder(
       listenable: listenable,
@@ -87,6 +93,19 @@ class ReliefMapScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Relief Map'),
             actions: [
+              if (locationViewModel != null)
+                IconButton(
+                  tooltip: 'GPS & permissions',
+                  icon: Icon(
+                    locationViewModel!.hasPermission
+                        ? Icons.gps_fixed
+                        : Icons.gps_not_fixed,
+                  ),
+                  onPressed: () {
+                    Navigator.of(context)
+                        .pushNamed(AppRoutes.locationSettings);
+                  },
+                ),
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.lg),
                 child: Center(

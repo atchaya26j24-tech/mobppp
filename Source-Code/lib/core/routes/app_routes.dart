@@ -11,5 +11,6 @@ class AppRoutes {
   static const String inventory = '/inventory';
   static const String volunteers = '/volunteers';
   static const String map = '/map';
+  static const String locationSettings = '/location-settings';
   static const String profile = '/profile';
 }
