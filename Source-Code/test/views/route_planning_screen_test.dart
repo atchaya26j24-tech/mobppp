@@ -50,9 +50,14 @@ void main() {
     expect(find.text('Route Planner'), findsOneWidget);
     expect(find.text('Central Relief Loop A'), findsOneWidget);
     expect(find.text('Optimize'), findsOneWidget);
+    expect(find.text('Smart 2-Opt'), findsOneWidget);
+    expect(find.text('Nearest'), findsOneWidget);
+    expect(find.text('Priority'), findsOneWidget);
+    expect(find.text('Origin'), findsOneWidget);
 
     await tester.tap(find.text('Optimize'));
     await tester.pumpAndSettle();
+    expect(find.textContaining('Smart 2-Opt:'), findsOneWidget);
 
     // Add a new stop via AddDeliveryStopSheet.
     await tester.tap(find.text('Add stop'));

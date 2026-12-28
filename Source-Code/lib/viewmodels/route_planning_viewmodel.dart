@@ -1,5 +1,5 @@
-import 'dart:math' as math;
-
+import 'package:dropora/core/utils/geo_distance.dart';
+import 'package:dropora/core/utils/route_optimizer.dart';
 import 'package:dropora/data/models/delivery_route.dart';
 import 'package:dropora/data/repositories/route_planning_repository.dart';
 import 'package:flutter/foundation.dart';
@@ -17,11 +17,15 @@ class RoutePlanningViewModel extends ChangeNotifier {
   );
   List<DeliveryStop> _stops = <DeliveryStop>[];
   bool _isLoading = false;
+  OptimizationStrategy _selectedStrategy = OptimizationStrategy.smartTwoOpt;
+  RouteOptimizationResult? _lastOptimization;
   int _nextId = 1;
 
   DeliveryRouteMeta get meta => _meta;
   List<DeliveryStop> get stops => List<DeliveryStop>.unmodifiable(_stops);
   bool get isLoading => _isLoading;
+  OptimizationStrategy get selectedStrategy => _selectedStrategy;
+  RouteOptimizationResult? get lastOptimization => _lastOptimization;
 
   int get totalStops => _stops.length;
   int get deliveredCount =>
@@ -35,28 +39,25 @@ class RoutePlanningViewModel extends ChangeNotifier {
       .length;
   double get progress => totalStops == 0 ? 0.0 : deliveredCount / totalStops;
 
-  /// Sum of great-circle (Haversine) distances between consecutive stops in km.
-  double get totalDistanceKm {
-    if (_stops.length < 2) return 0.0;
-    var distance = 0.0;
-    for (var i = 0; i < _stops.length - 1; i++) {
-      distance += haversineKm(
-        _stops[i].latitude,
-        _stops[i].longitude,
-        _stops[i + 1].latitude,
-        _stops[i + 1].longitude,
-      );
-    }
-    return distance;
+  double get totalDistanceKm => RouteOptimizer.totalDistanceKm(_stops);
+  List<double> get legDistancesKm =>
+      RouteOptimizer.computeLegDistancesKm(_stops);
+
+  String? bearingFromPrevious(int index) {
+    if (index <= 0 || index >= _stops.length) return null;
+    final bearing = GeoDistance.bearingDegrees(
+      _stops[index - 1].latitude,
+      _stops[index - 1].longitude,
+      _stops[index].latitude,
+      _stops[index].longitude,
+    );
+    return GeoDistance.compassDirection(bearing);
   }
 
-  /// Rough travel estimate at 25 km/h urban speed plus 8 min handling per stop.
-  int get estimatedMinutes {
-    if (_stops.isEmpty) return 0;
-    final driveMinutes = (totalDistanceKm / 25.0) * 60.0;
-    final handlingMinutes = math.max(0, _stops.length - 1) * 8;
-    return (driveMinutes + handlingMinutes).round();
-  }
+  int get estimatedMinutes => GeoDistance.estimateEtaMinutes(
+        distanceKm: totalDistanceKm,
+        stopCount: _stops.length,
+      );
 
   Future<void> loadRoute() async {
     _isLoading = true;
@@ -70,12 +71,19 @@ class RoutePlanningViewModel extends ChangeNotifier {
     }
   }
 
+  void setStrategy(OptimizationStrategy strategy) {
+    if (_selectedStrategy == strategy) return;
+    _selectedStrategy = strategy;
+    notifyListeners();
+  }
+
   Future<bool> addStop({
     required String locationName,
     required String address,
     required double latitude,
     required double longitude,
     required String supplySummary,
+    StopPriority priority = StopPriority.normal,
   }) async {
     final trimmedName = locationName.trim();
     if (trimmedName.isEmpty) return false;
@@ -89,9 +97,11 @@ class RoutePlanningViewModel extends ChangeNotifier {
       supplySummary: supplySummary.trim().isEmpty
           ? 'Relief package drop-off'
           : supplySummary.trim(),
+      priority: priority,
     );
 
     _stops = <DeliveryStop>[..._stops, next];
+    _lastOptimization = null;
     await _repository.saveStops(_stops);
     notifyListeners();
     return true;
@@ -117,45 +127,29 @@ class RoutePlanningViewModel extends ChangeNotifier {
     final moved = next.removeAt(fromIndex);
     next.insert(toIndex, moved);
     _stops = next;
+    _lastOptimization = null;
     await _repository.saveStops(_stops);
     notifyListeners();
   }
 
   Future<void> removeStop(String id) async {
     _stops = _stops.where((stop) => stop.id != id).toList();
+    _lastOptimization = null;
     await _repository.saveStops(_stops);
     notifyListeners();
   }
 
-  /// Reorders stops after index 0 (origin depot) using nearest-neighbor routing.
-  Future<void> optimizeStopOrder() async {
-    if (_stops.length <= 2) return;
-    final remaining = List<DeliveryStop>.of(_stops.sublist(1));
-    final ordered = <DeliveryStop>[_stops.first];
-
-    while (remaining.isNotEmpty) {
-      final current = ordered.last;
-      var bestIndex = 0;
-      var bestDistance = double.infinity;
-
-      for (var i = 0; i < remaining.length; i++) {
-        final d = haversineKm(
-          current.latitude,
-          current.longitude,
-          remaining[i].latitude,
-          remaining[i].longitude,
-        );
-        if (d < bestDistance) {
-          bestDistance = d;
-          bestIndex = i;
-        }
-      }
-      ordered.add(remaining.removeAt(bestIndex));
-    }
-
-    _stops = ordered;
+  Future<RouteOptimizationResult> optimizeStopOrder({
+    OptimizationStrategy? strategy,
+  }) async {
+    final activeStrategy = strategy ?? _selectedStrategy;
+    _selectedStrategy = activeStrategy;
+    final result = RouteOptimizer.optimize(_stops, strategy: activeStrategy);
+    _stops = List<DeliveryStop>.of(result.orderedStops);
+    _lastOptimization = result;
     await _repository.saveStops(_stops);
     notifyListeners();
+    return result;
   }
 
   static double haversineKm(
@@ -164,17 +158,6 @@ class RoutePlanningViewModel extends ChangeNotifier {
     double lat2,
     double lon2,
   ) {
-    const earthRadiusKm = 6371.0;
-    final dLat = _toRadians(lat2 - lat1);
-    final dLon = _toRadians(lon2 - lon1);
-    final a = math.sin(dLat / 2) * math.sin(dLat / 2) +
-        math.cos(_toRadians(lat1)) *
-            math.cos(_toRadians(lat2)) *
-            math.sin(dLon / 2) *
-            math.sin(dLon / 2);
-    final c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
-    return earthRadiusKm * c;
+    return GeoDistance.haversineKm(lat1, lon1, lat2, lon2);
   }
-
-  static double _toRadians(double degrees) => degrees * math.pi / 180.0;
 }

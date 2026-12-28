@@ -28,6 +28,7 @@ class LocalRoutePlanningService implements RoutePlanningService {
       longitude: 80.2376,
       supplySummary: 'Load water crates, trauma kits, and dry rations',
       status: StopStatus.delivered,
+      priority: StopPriority.normal,
     ),
     DeliveryStop(
       id: 'stop-2',
@@ -37,6 +38,7 @@ class LocalRoutePlanningService implements RoutePlanningService {
       longitude: 80.2206,
       supplySummary: '25 dry food packs',
       status: StopStatus.pending,
+      priority: StopPriority.normal,
     ),
     DeliveryStop(
       id: 'stop-3',
@@ -46,6 +48,7 @@ class LocalRoutePlanningService implements RoutePlanningService {
       longitude: 80.2824,
       supplySummary: '10 first-aid trauma kits',
       status: StopStatus.enRoute,
+      priority: StopPriority.high,
     ),
     DeliveryStop(
       id: 'stop-4',
@@ -55,6 +58,7 @@ class LocalRoutePlanningService implements RoutePlanningService {
       longitude: 80.2707,
       supplySummary: '12 bottled water crates',
       status: StopStatus.pending,
+      priority: StopPriority.critical,
     ),
   ];
 

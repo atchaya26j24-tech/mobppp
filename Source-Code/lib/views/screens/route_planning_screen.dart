@@ -1,5 +1,7 @@
 import 'package:dropora/core/theme/app_colors.dart';
 import 'package:dropora/core/theme/app_spacing.dart';
+import 'package:dropora/core/utils/geo_distance.dart';
+import 'package:dropora/core/utils/route_optimizer.dart';
 import 'package:dropora/data/models/delivery_route.dart';
 import 'package:dropora/data/models/user_role.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
@@ -30,6 +32,14 @@ class RoutePlanningScreen extends StatelessWidget {
     };
   }
 
+  BadgeTone _priorityTone(StopPriority priority) {
+    return switch (priority) {
+      StopPriority.critical => BadgeTone.error,
+      StopPriority.high => BadgeTone.warning,
+      StopPriority.normal => BadgeTone.neutral,
+    };
+  }
+
   Future<void> _openAddStopSheet(BuildContext context) async {
     final input = await AddDeliveryStopSheet.show(context);
     if (input == null) return;
@@ -46,6 +56,7 @@ class RoutePlanningScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final listenable = authViewModel != null
         ? Listenable.merge([viewModel, authViewModel!])
         : viewModel;
@@ -57,8 +68,10 @@ class RoutePlanningScreen extends StatelessWidget {
         final canEdit = role.canCreateItems;
         final canDelete = role.canDeleteItems;
         final stops = viewModel.stops;
+        final legDistances = viewModel.legDistancesKm;
+        final optimization = viewModel.lastOptimization;
         final distanceLabel =
-            '${viewModel.totalDistanceKm.toStringAsFixed(1)} km';
+            GeoDistance.formatDistance(viewModel.totalDistanceKm);
 
         return Scaffold(
           appBar: AppBar(
@@ -130,10 +143,52 @@ class RoutePlanningScreen extends StatelessWidget {
                                 backgroundColor: scheme.surfaceContainer,
                               ),
                             ),
+                            if (canEdit && stops.length > 2) ...[
+                              const SizedBox(height: AppSpacing.md),
+                              Wrap(
+                                spacing: AppSpacing.sm,
+                                runSpacing: AppSpacing.xs,
+                                children:
+                                    OptimizationStrategy.values.map((strategy) {
+                                  return ChoiceChip(
+                                    label: Text(strategy.label),
+                                    selected:
+                                        viewModel.selectedStrategy == strategy,
+                                    onSelected: (_) {
+                                      viewModel.optimizeStopOrder(
+                                        strategy: strategy,
+                                      );
+                                    },
+                                  );
+                                }).toList(),
+                              ),
+                            ],
                           ],
                         ),
                       ),
                     ),
+                    if (optimization != null) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF14532D)
+                              : AppColors.successSoft,
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                        ),
+                        child: Text(
+                          optimization.distanceSavedKm > 0.05
+                              ? '${optimization.strategy.label}: saved ${GeoDistance.formatDistance(optimization.distanceSavedKm)} (${optimization.percentSaved.round()}%) vs previous order.'
+                              : '${optimization.strategy.label}: route order applied (${GeoDistance.formatDistance(optimization.optimizedDistanceKm)} total).',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: isDark
+                                ? const Color(0xFF86EFAC)
+                                : AppColors.success,
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.md),
                     Row(
                       children: [
@@ -169,7 +224,7 @@ class RoutePlanningScreen extends StatelessWidget {
                     SectionHeader(
                       title: 'Delivery stops',
                       subtitle: canEdit
-                          ? 'Reorder stops or update drop-off status'
+                          ? 'Leg distances and bearings computed from previous stop'
                           : 'Read-only Guest preview',
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -186,6 +241,10 @@ class RoutePlanningScreen extends StatelessWidget {
                     else
                       ...List.generate(stops.length, (index) {
                         final stop = stops[index];
+                        final legKm =
+                            index < legDistances.length ? legDistances[index] : 0.0;
+                        final bearing = viewModel.bearingFromPrevious(index);
+
                         return Padding(
                           padding:
                               const EdgeInsets.only(bottom: AppSpacing.md),
@@ -239,6 +298,24 @@ class RoutePlanningScreen extends StatelessWidget {
                                   Text(
                                     stop.supplySummary,
                                     style: theme.textTheme.bodyLarge,
+                                  ),
+                                  const SizedBox(height: AppSpacing.sm),
+                                  Wrap(
+                                    spacing: AppSpacing.sm,
+                                    runSpacing: AppSpacing.xs,
+                                    children: [
+                                      StatusBadge(
+                                        label: index == 0
+                                            ? 'Origin'
+                                            : '+${GeoDistance.formatDistance(legKm)}${bearing != null ? ' • $bearing' : ''}',
+                                        tone: BadgeTone.info,
+                                      ),
+                                      if (stop.priority != StopPriority.normal)
+                                        StatusBadge(
+                                          label: stop.priority.label,
+                                          tone: _priorityTone(stop.priority),
+                                        ),
+                                    ],
                                   ),
                                   const SizedBox(height: AppSpacing.xs),
                                   Text(

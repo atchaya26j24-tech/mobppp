@@ -1,3 +1,4 @@
+import 'package:dropora/core/utils/route_optimizer.dart';
 import 'package:dropora/data/models/delivery_route.dart';
 import 'package:dropora/data/repositories/route_planning_repository.dart';
 import 'package:dropora/data/services/route_planning_service.dart';
@@ -28,10 +29,22 @@ void main() {
         () async {
       await viewModel.loadRoute();
 
+      expect(viewModel.legDistancesKm.length, 4);
+      expect(viewModel.legDistancesKm.first, 0.0);
+      expect(viewModel.bearingFromPrevious(0), isNull);
+      expect(viewModel.bearingFromPrevious(1), isNotNull);
+
       final initialDistance = viewModel.totalDistanceKm;
-      await viewModel.optimizeStopOrder();
+      final result = await viewModel.optimizeStopOrder();
       expect(viewModel.stops.first.locationName, 'Central Depot A');
       expect(viewModel.totalDistanceKm, lessThanOrEqualTo(initialDistance));
+      expect(viewModel.lastOptimization, isNotNull);
+      expect(result.orderedStops.length, 4);
+
+      final priorityResult = await viewModel.optimizeStopOrder(
+        strategy: OptimizationStrategy.priorityFirst,
+      );
+      expect(priorityResult.orderedStops[1].priority, StopPriority.critical);
 
       final added = await viewModel.addStop(
         locationName: 'Medical Hub East',
@@ -42,6 +55,7 @@ void main() {
       );
       expect(added, isTrue);
       expect(viewModel.totalStops, 5);
+      expect(viewModel.lastOptimization, isNull);
 
       final lastId = viewModel.stops.last.id;
       await viewModel.updateStopStatus(lastId, StopStatus.delivered);

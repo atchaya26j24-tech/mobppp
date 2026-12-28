@@ -14,6 +14,24 @@ enum StopStatus {
       };
 }
 
+enum StopPriority {
+  normal,
+  high,
+  critical;
+
+  String get label => switch (this) {
+        StopPriority.normal => 'Normal',
+        StopPriority.high => 'High',
+        StopPriority.critical => 'Critical',
+      };
+
+  int get rank => switch (this) {
+        StopPriority.normal => 0,
+        StopPriority.high => 1,
+        StopPriority.critical => 2,
+      };
+}
+
 @immutable
 class DeliveryStop {
   const DeliveryStop({
@@ -24,6 +42,7 @@ class DeliveryStop {
     required this.longitude,
     required this.supplySummary,
     this.status = StopStatus.pending,
+    this.priority = StopPriority.normal,
   });
 
   final String id;
@@ -33,6 +52,7 @@ class DeliveryStop {
   final double longitude;
   final String supplySummary;
   final StopStatus status;
+  final StopPriority priority;
 
   String get coordinatesLabel =>
       '${latitude.toStringAsFixed(4)}, ${longitude.toStringAsFixed(4)}';
@@ -45,6 +65,7 @@ class DeliveryStop {
     double? longitude,
     String? supplySummary,
     StopStatus? status,
+    StopPriority? priority,
   }) {
     return DeliveryStop(
       id: id ?? this.id,
@@ -54,6 +75,7 @@ class DeliveryStop {
       longitude: longitude ?? this.longitude,
       supplySummary: supplySummary ?? this.supplySummary,
       status: status ?? this.status,
+      priority: priority ?? this.priority,
     );
   }
 }
