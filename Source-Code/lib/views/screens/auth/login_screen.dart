@@ -5,6 +5,7 @@ import 'package:dropora/viewmodels/auth_viewmodel.dart';
 import 'package:dropora/views/widgets/app_text_field.dart';
 import 'package:dropora/views/widgets/dropora_logo.dart';
 import 'package:dropora/views/widgets/primary_button.dart';
+import 'package:dropora/views/widgets/status_badge.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -67,6 +68,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     'Sign in to continue to your Dropora workspace.',
                     style: theme.textTheme.bodyMedium,
                     textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Center(
+                    child: StatusBadge(
+                      label: vm.authModeLabel,
+                      tone: vm.authModeLabel == 'Firebase Auth'
+                          ? BadgeTone.success
+                          : BadgeTone.neutral,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   if (vm.errorMessage != null) ...[

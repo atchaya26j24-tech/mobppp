@@ -4,9 +4,13 @@ import 'package:dropora/data/services/auth_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AuthViewModel extends ChangeNotifier {
-  AuthViewModel(this._repository) : _currentUser = _repository.currentUser;
+  AuthViewModel(
+    this._repository, {
+    this.authModeLabel = 'Local Auth (Offline)',
+  }) : _currentUser = _repository.currentUser;
 
   final AuthRepository _repository;
+  final String authModeLabel;
 
   AuthUser? _currentUser;
   bool _isLoading = false;

@@ -1,21 +1,28 @@
 import 'package:dropora/app.dart';
+import 'package:dropora/core/config/firebase_bootstrap.dart';
 import 'package:dropora/data/repositories/auth_repository.dart';
 import 'package:dropora/data/repositories/drop_repository.dart';
-import 'package:dropora/data/services/auth_service.dart';
 import 'package:dropora/data/services/local_storage_service.dart';
 import 'package:dropora/viewmodels/auth_viewmodel.dart';
 import 'package:dropora/viewmodels/home_viewmodel.dart';
 import 'package:dropora/viewmodels/onboarding_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final authBootstrap = await bootstrapAuthService();
   final storageService = InMemoryLocalStorageService();
   final dropRepository = LocalDropRepository(storageService);
   final homeViewModel = HomeViewModel(dropRepository)..loadItems();
   final onboardingViewModel = OnboardingViewModel();
-  final authService = LocalAuthService();
-  final authRepository = LocalAuthRepository(authService);
-  final authViewModel = AuthViewModel(authRepository);
+  final authRepository = LocalAuthRepository(authBootstrap.service);
+  final authViewModel = AuthViewModel(
+    authRepository,
+    authModeLabel: authBootstrap.isFirebaseEnabled
+        ? 'Firebase Auth'
+        : 'Local Auth (Offline)',
+  );
 
   runApp(
     DroporaApp(

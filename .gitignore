@@ -14,6 +14,10 @@
 **/keylogger/Windows/*.obj
 **/keylogger/Windows/*.pdb
 
+# Secrets / local Firebase config (generate locally; never commit)
+**/android/app/google-services.json
+**/ios/Runner/GoogleService-Info.plist
+
 # OS noise
 .DS_Store
 Thumbs.db
