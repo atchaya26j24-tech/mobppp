@@ -1,6 +1,8 @@
 import 'package:dropora/core/theme/app_colors.dart';
 import 'package:dropora/core/theme/app_spacing.dart';
+import 'package:dropora/core/utils/route_sheet_pdf_generator.dart';
 import 'package:dropora/data/models/route_sheet.dart';
+import 'package:dropora/data/services/pdf_export_service.dart';
 import 'package:dropora/viewmodels/route_planning_viewmodel.dart';
 import 'package:dropora/views/widgets/metric_stat_card.dart';
 import 'package:dropora/views/widgets/primary_button.dart';
@@ -15,9 +17,11 @@ class RouteSheetScreen extends StatefulWidget {
   const RouteSheetScreen({
     super.key,
     required this.viewModel,
+    this.pdfExportService = const PrintingPdfExportService(),
   });
 
   final RoutePlanningViewModel viewModel;
+  final PdfExportService pdfExportService;
 
   @override
   State<RouteSheetScreen> createState() => _RouteSheetScreenState();
@@ -25,6 +29,8 @@ class RouteSheetScreen extends StatefulWidget {
 
 class _RouteSheetScreenState extends State<RouteSheetScreen> {
   RouteSheetFormat _format = RouteSheetFormat.plainText;
+  bool _isExportingPdf = false;
+  bool _isSharingPdf = false;
 
   String _exportPayload(DeliveryRouteSheet sheet) {
     return switch (_format) {
@@ -38,9 +44,71 @@ class _RouteSheetScreenState extends State<RouteSheetScreen> {
     await Clipboard.setData(ClipboardData(text: payload));
     if (!mounted) return;
     final label = _format == RouteSheetFormat.csv ? 'CSV' : 'route sheet';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Copied $label to clipboard.')),
-    );
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(content: Text('Copied $label to clipboard.')),
+      );
+  }
+
+  Future<void> _downloadPdf(DeliveryRouteSheet sheet) async {
+    if (_isExportingPdf || _isSharingPdf) return;
+    setState(() => _isExportingPdf = true);
+    try {
+      final bytes = await RouteSheetPdfGenerator.buildPdf(sheet);
+      final fileName = RouteSheetPdfGenerator.fileNameFor(sheet);
+      final ok = await widget.pdfExportService.downloadPdf(
+        bytes: bytes,
+        fileName: fileName,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              ok ? 'PDF ready: $fileName' : 'PDF download was cancelled.',
+            ),
+          ),
+        );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Unable to generate PDF: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _isExportingPdf = false);
+    }
+  }
+
+  Future<void> _sharePdf(DeliveryRouteSheet sheet) async {
+    if (_isExportingPdf || _isSharingPdf) return;
+    setState(() => _isSharingPdf = true);
+    try {
+      final bytes = await RouteSheetPdfGenerator.buildPdf(sheet);
+      final fileName = RouteSheetPdfGenerator.fileNameFor(sheet);
+      final ok = await widget.pdfExportService.sharePdf(
+        bytes: bytes,
+        fileName: fileName,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              ok ? 'Shared $fileName' : 'PDF share was cancelled.',
+            ),
+          ),
+        );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Unable to share PDF: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _isSharingPdf = false);
+    }
   }
 
   BadgeTone _statusTone(String statusLabel) {
@@ -67,6 +135,13 @@ class _RouteSheetScreenState extends State<RouteSheetScreen> {
           appBar: AppBar(
             title: const Text('Delivery Route Sheet'),
             actions: [
+              IconButton(
+                tooltip: 'Share PDF',
+                icon: const Icon(Icons.share_outlined),
+                onPressed: _isSharingPdf || _isExportingPdf
+                    ? null
+                    : () => _sharePdf(sheet),
+              ),
               IconButton(
                 tooltip: 'Copy export',
                 icon: const Icon(Icons.copy_outlined),
@@ -152,6 +227,33 @@ class _RouteSheetScreenState extends State<RouteSheetScreen> {
                       value: '${sheet.estimatedMinutes}m',
                       icon: Icons.schedule_outlined,
                       accentColor: AppColors.success,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Row(
+                children: [
+                  Expanded(
+                    child: PrimaryButton(
+                      label: 'Download PDF',
+                      icon: Icons.picture_as_pdf_outlined,
+                      isLoading: _isExportingPdf,
+                      onPressed: _isSharingPdf
+                          ? null
+                          : () => _downloadPdf(sheet),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: PrimaryButton(
+                      label: 'Share PDF',
+                      icon: Icons.share_outlined,
+                      variant: ButtonVariant.outlined,
+                      isLoading: _isSharingPdf,
+                      onPressed: _isExportingPdf
+                          ? null
+                          : () => _sharePdf(sheet),
                     ),
                   ),
                 ],
