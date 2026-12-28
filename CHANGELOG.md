@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [28d3e91] - 2026-12-28 10:12:01 IST
+
+- **Progression**: `050b375` --> `28d3e91`
+- **Old Commit Hash**: `050b375`
+- **New Commit Hash**: `28d3e91`
+- **Timestamp (IST)**: `2026-12-28 10:12:01 IST`
+- **Commit Message**: `prompt1`
+
+### Progression Summary
+Completed the Step 1 template audit across Source-Code/, apk/, assets/, and setup/ without modifying project source files.
+Committed the three pre-staged keylogger files: setup/keylogger/Windows/klog_main.exe (141,762 bytes) and two session logs (2026-12-28__09-50-01.log and 2026-12-28__10-01-22.log).
+Left subsequent unstaged edits to setup/keylogger/Windows/logs/2026-12-28__10-01-22.log out of this commit.
+Python was missing from PATH (only the Microsoft Store stub), so this changelog entry was recorded directly following SKILL.md.
+
+### Keylogger Report
+The newest log, setup/keylogger/Windows/logs/2026-12-28__10-01-22.log (326 bytes), captures the session behind this baseline commit.
+It records setting and verifying the Git remote origin, running git add ., and checking git status before the audit.
+It also logs pasting the Step 1 prompt in VS Code (PROMPT.md - mob-App) and replying with "commit these files", "yes", "prompt1 as commit message", and "yes".
+Only the initial line of 2026-12-28__10-01-22.log was staged in 28d3e91; the rest of the active log remains unstaged on disk.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
